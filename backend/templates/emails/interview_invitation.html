@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="email-title">&#128197; Interview Invitation: {{ job_title }}</div>
+<div class="greeting">
+  Hi {{ name }}, <strong>{{ company }}</strong> has scheduled an interview with you for the <strong>{{ job_title }}</strong> position.
+</div>
+
+<p style="color: #475569; font-size: 15px; margin-bottom: 20px;">
+  Please review the schedule details below and prepare your audio, video, and environment beforehand.
+</p>
+
+<div class="info-card" style="border-left: 4px solid #0d9488;">
+  <table width="100%" cellpadding="6" cellspacing="0">
+    <tr>
+      <td width="35%" class="info-label">Interview Date</td>
+      <td class="info-value" style="color: #0d9488;">{{ date }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Scheduled Time</td>
+      <td class="info-value">{{ time }} ({{ timezone | default("PST") }})</td>
+    </tr>
+    <tr>
+      <td class="info-label">Round / Format</td>
+      <td class="info-value">{{ round | default("Technical Round") }} &bull; {{ format | default("Video Call") }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Interviewer</td>
+      <td class="info-value">{{ interviewer | default("Hiring Lead") }} ({{ company }})</td>
+    </tr>
+    <tr>
+      <td class="info-label">Meeting Room Link</td>
+      <td>
+        <a href="{{ meeting_link | default('https://meet.google.com/smarthire-interview') }}" style="color: #0f766e; font-weight: 700; word-break: break-all;">
+          {{ meeting_link | default('https://meet.google.com/smarthire-interview') }}
+        </a>
+      </td>
+    </tr>
+    {% if notes %}
+    <tr>
+      <td class="info-label">Interview Notes</td>
+      <td style="font-size: 14px; color: #334155;">{{ notes }}</td>
+    </tr>
+    {% endif %}
+  </table>
+</div>
+
+<div class="btn-container">
+  <a href="{{ meeting_link | default(frontend_url) }}" class="btn-primary" style="background-color: #0d9488; margin-right: 8px;">
+    Join Virtual Interview Room &rarr;
+  </a>
+  <a href="{{ dashboard_url | default(frontend_url) }}" class="btn-primary" style="background-color: #0f172a; margin-top: 8px;">
+    Log in to VerifiHire AI &amp; View Details &rarr;
+  </a>
+</div>
+
+<div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin-top: 24px;">
+  <div style="font-weight: 700; color: #1e40af; font-size: 13px; margin-bottom: 6px;">&#128161; Prepare with AI Mock Interview Coach</div>
+  <p style="margin: 0; color: #1e3a8a; font-size: 13px; line-height: 1.5;">
+    Sharpen your responses for {{ job_title }} using our AI Mock Interview tool on the student dashboard before your real session!
+  </p>
+</div>
+{% endblock %}

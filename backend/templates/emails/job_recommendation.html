@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="email-title">New AI Job Matches for You, {{ name }}!</div>
+<div class="greeting">
+  Our AI matching engine has identified new job openings with high compatibility against your skill profile.
+</div>
+
+<p style="color: #475569; font-size: 15px; margin-bottom: 20px;">
+  Based on our <strong>60% Essential Skills / 25% Secondary Skills / 15% Baseline</strong> algorithm, here are the top matching opportunities:
+</p>
+
+{% for job in jobs %}
+<div class="info-card" style="margin-bottom: 16px; border-left: 4px solid #0f766e;">
+  <table width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+      <td valign="top">
+        <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">{{ job.title }}</div>
+        <div style="font-size: 13px; color: #64748b; margin-bottom: 8px;">
+          <strong>{{ job.company }}</strong> &bull; {{ job.location | default('Remote / Hybrid') }} &bull; {{ job.salary | default('$110k - $145k') }}
+        </div>
+        <div style="font-size: 12px; color: #475569;">
+          Matched Skills: 
+          {% for sk in (job.matched_skills or job.essentialMatched or [])[:4] %}
+            <span style="background-color: #dcfce7; color: #15803d; font-weight: 600; padding: 2px 6px; border-radius: 4px; margin-right: 4px;">{{ sk }}</span>
+          {% endfor %}
+        </div>
+      </td>
+      <td width="80" align="right" valign="top">
+        <span class="badge badge-success" style="font-size: 14px; padding: 6px 12px;">
+          {{ job.matchScore | default(job.score | default(90)) }}% Match
+        </span>
+      </td>
+    </tr>
+  </table>
+</div>
+{% endfor %}
+
+<div class="btn-container">
+  <a href="{{ dashboard_url | default(frontend_url) }}" class="btn-primary">
+    Apply Now on Student Portal &rarr;
+  </a>
+</div>
+
+<p style="color: #64748b; font-size: 12px; text-align: center;">
+  You can manage job recommendation email preferences anytime in your Notification Settings.
+</p>
+{% endblock %}

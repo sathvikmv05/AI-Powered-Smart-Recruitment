@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if status == "Shortlisted" %}
+  <div class="email-title" style="color: #15803d;">&starf; Great News! You've Been Shortlisted</div>
+  <div class="greeting">
+    Hi {{ name }}, congratulations! The recruitment team at <strong>{{ company }}</strong> has shortlisted your application for the <strong>{{ job_title }}</strong> role.
+  </div>
+  <p style="color: #475569; font-size: 15px; margin-bottom: 20px;">
+    Your technical qualifications and AI compatibility score stood out among the applicant pool. The recruiter is preparing your next stage assessment or interview invitation.
+  </p>
+{% elif status == "Offered" %}
+  <div class="email-title" style="color: #7e22ce;">&#127881; Congratulations! Employment Offer Extended</div>
+  <div class="greeting">
+    Hi {{ name }}, we have fantastic news! <strong>{{ company }}</strong> is thrilled to extend an official offer of employment for the position of <strong>{{ job_title }}</strong>.
+  </div>
+  <p style="color: #475569; font-size: 15px; margin-bottom: 20px;">
+    Your College Placement Cell (TPO) has also been notified of this milestone. Please log into your student workspace to review the offer details and terms.
+  </p>
+{% elif status == "Rejected" %}
+  <div class="email-title">Update on Your Application for {{ job_title }}</div>
+  <div class="greeting">
+    Hi {{ name }}, thank you for your interest in the <strong>{{ job_title }}</strong> role at <strong>{{ company }}</strong>.
+  </div>
+  <p style="color: #475569; font-size: 15px; margin-bottom: 20px;">
+    While the team was impressed by your skills and background, they have chosen to proceed with other candidates whose profiles more closely matched their immediate technical stack.
+  </p>
+  <p style="color: #475569; font-size: 14px; margin-bottom: 20px;">
+    We encourage you to explore our other active job listings where your skills have strong AI matching percentages.
+  </p>
+{% else %}
+  <div class="email-title">Application Update: {{ job_title }}</div>
+  <div class="greeting">
+    Hi {{ name }}, there is an update regarding your application for <strong>{{ job_title }}</strong> at <strong>{{ company }}</strong>.
+  </div>
+  <p style="color: #475569; font-size: 15px; margin-bottom: 20px;">
+    Your application stage has advanced to: <strong>{{ status }}</strong>.
+  </p>
+{% endif %}
+
+<div class="info-card">
+  <table width="100%" cellpadding="6" cellspacing="0">
+    <tr>
+      <td width="35%" class="info-label">Role</td>
+      <td class="info-value">{{ job_title }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Company</td>
+      <td class="info-value">{{ company }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Current Stage</td>
+      <td>
+        {% if status == "Shortlisted" %}
+          <span class="badge badge-success">Shortlisted</span>
+        {% elif status == "Offered" %}
+          <span class="badge badge-purple">Offer Extended</span>
+        {% elif status == "Rejected" %}
+          <span class="badge badge-danger">Not Selected</span>
+        {% elif status == "Interview" %}
+          <span class="badge badge-warning">Interview Stage</span>
+        {% else %}
+          <span class="badge badge-info">{{ status }}</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% if recruiter_name %}
+    <tr>
+      <td class="info-label">Recruiter</td>
+      <td class="info-value">{{ recruiter_name }} ({{ company }})</td>
+    </tr>
+    {% endif %}
+    {% if note %}
+    <tr>
+      <td class="info-label">Message / Note</td>
+      <td style="font-size: 14px; color: #334155;">{{ note }}</td>
+    </tr>
+    {% endif %}
+  </table>
+</div>
+
+<div class="btn-container">
+  <a href="{{ dashboard_url | default(frontend_url) }}" class="btn-primary">
+    Log in to VerifiHire AI &amp; View Update &rarr;
+  </a>
+</div>
+
+<p style="color: #64748b; font-size: 13px; text-align: center;">
+  You can manage notification preferences or practice with the AI Mock Interview coach on your dashboard.
+</p>
+{% endblock %}

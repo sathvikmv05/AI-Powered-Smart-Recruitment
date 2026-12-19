@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="email-title">&#9200; Reminder: Upcoming Interview Tomorrow</div>
+<div class="greeting">
+  Hi {{ name }}, this is a friendly reminder that your interview for <strong>{{ job_title }}</strong> at <strong>{{ company }}</strong> is coming up soon.
+</div>
+
+<div class="info-card" style="border-left: 4px solid #f59e0b;">
+  <table width="100%" cellpadding="6" cellspacing="0">
+    <tr>
+      <td width="35%" class="info-label">Date &amp; Time</td>
+      <td class="info-value" style="color: #b45309;">{{ date }} at {{ time }} ({{ timezone | default("PST") }})</td>
+    </tr>
+    <tr>
+      <td class="info-label">Interviewer</td>
+      <td class="info-value">{{ interviewer | default("Hiring Team") }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Format</td>
+      <td class="info-value">{{ round | default("Technical Round") }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Direct Meeting Link</td>
+      <td>
+        <a href="{{ meeting_link | default('https://meet.google.com/smarthire-interview') }}" style="color: #0f766e; font-weight: 700;">
+          {{ meeting_link | default('Join Meeting Room') }}
+        </a>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<div class="btn-container">
+  <a href="{{ meeting_link | default(frontend_url) }}" class="btn-primary" style="background-color: #d97706;">
+    Open Video Conference &rarr;
+  </a>
+</div>
+
+<div style="background-color: #f8fafc; border-radius: 8px; padding: 16px; border: 1px solid #e2e8f0; font-size: 13px; color: #475569;">
+  <strong>Quick Pre-Interview Checklist:</strong>
+  <ul style="margin: 8px 0 0; padding-left: 20px; line-height: 1.6;">
+    <li>Check your webcam, microphone, and internet connection.</li>
+    <li>Keep a copy of your resume handy.</li>
+    <li>Join the meeting room 5 minutes prior to start time.</li>
+  </ul>
+</div>
+{% endblock %}

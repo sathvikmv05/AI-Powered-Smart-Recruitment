@@ -1,0 +1,219 @@
+\chapter{System Architecture and Design}
+
+\section{Overall System Architecture}
+\textbf{VerifiHire AI} is architected following a decoupled, three-tier modular software architecture designed for high throughput, maintainability, and role-based isolation. Figure \ref{fig:arch} illustrates the high-level system topology comprising the Presentation Layer, Business Logic Layer, and Persistence Layer.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.95\textwidth}
+\centering
+\fbox{
+\begin{minipage}{0.9\textwidth}
+\vspace{0.3cm}
+\centering
+\textbf{\large Presentation Layer (React 19 + Vite SPA)}\\[0.2cm]
+\small Student Portal \quad$\vert$\quad Recruiter Workspace \quad$\vert$\quad TPO Console \quad$\vert$\quad Admin Governance\\[0.1cm]
+\footnotesize State Management (Context API) $\cdot$ Responsive Dashboards $\cdot$ Interactive UI Charts
+\vspace{0.3cm}
+\end{minipage}
+}
+\\[0.3cm]
+$\Updownarrow$ \quad \textbf{\footnotesize RESTful HTTP / JSON APIs (Bearer JWT Auth)} \quad $\Updownarrow$\\[0.3cm]
+\fbox{
+\begin{minipage}{0.9\textwidth}
+\vspace{0.3cm}
+\centering
+\textbf{\large Business Logic Layer (Python Flask Micro-Engine)}\\[0.2cm]
+\small
+\begin{tabular}{ccc}
+\textbf{Auth Blueprint} & \textbf{Resume Parser} & \textbf{GitHub Verifier} \\
+\footnotesize Tokenized JWT / UAG & \footnotesize pdfplumber + NLP / LLM & \footnotesize Manifest Parser \& Evidence Matrix \\[0.2cm]
+\textbf{AI Matching Engine} & \textbf{Assessment Sandbox} & \textbf{Email Dispatcher} \\
+\footnotesize 60/25/15 Weighted Scoring & \footnotesize Subprocess CPU/Mem Limiter & \footnotesize Asynchronous Batch \& Anti-Leak \\
+\end{tabular}
+\vspace{0.3cm}
+\end{minipage}
+}
+\\[0.3cm]
+$\Updownarrow$ \quad \textbf{\footnotesize PyMongo Native Drivers / BSON Pipelines} \quad $\Updownarrow$\\[0.3cm]
+\fbox{
+\begin{minipage}{0.9\textwidth}
+\vspace{0.3cm}
+\centering
+\textbf{\large Persistence Layer (MongoDB 8.3.4 + Local Storage)}\\[0.2cm]
+\small
+Collections: \texttt{users} $\cdot$ \texttt{resumes} $\cdot$ \texttt{jobs} $\cdot$ \texttt{applications} $\cdot$ \texttt{assessments} $\cdot$ \texttt{audit\_logs}\\
+\footnotesize File Storage: Sandboxed Uploads Directory (\texttt{/backend/uploads/resumes})
+\vspace{0.3cm}
+\end{minipage}
+}
+\vspace{0.3cm}
+\end{minipage}
+\caption{Three-Tier System Architecture of VerifiHire AI Platform}
+\label{fig:arch}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Presentation Layer:} Built as a Single Page Application (SPA) leveraging React 19 and Vite 6.4. State management is orchestrated through modular React Context providers (\texttt{AuthContext}, \texttt{JobContext}, \texttt{ToastContext}). The interface provides tailored experiences for Students, Recruiters, College Placement Officers, and Administrators.
+    \item \textbf{Business Logic Layer:} Constructed with Python 3.14 and Flask, organized into modular Flask Blueprints (\texttt{auth}, \texttt{student}, \texttt{recruiter}, \texttt{colleges}, \texttt{jobs}, \texttt{resumes}, \texttt{github}, \texttt{admin}). Specialized services handle text extraction, GitHub REST API analysis, weighted scoring, sandboxed code execution, and transactional email notifications.
+    \item \textbf{Persistence Layer:} Employs MongoDB 8.3.4 as the primary document store, offering flexible BSON schema support for nested skill hierarchies, assessment transcripts, and multi-tenant recruiter requisitions. Physical resume files are stored in an isolated, secure server directory with cryptographically hashed file references.
+\end{enumerate}
+
+\section{Unified Authentication Gateway (UAG) and RBAC Matrix}
+Security across the platform is enforced by the Unified Authentication Gateway (UAG). Upon successful authentication, the server generates a cryptographically signed JSON Web Token (JWT) using the HMAC-SHA256 algorithm with a strict 24-hour expiration window. The token payload encapsulates the user ID, role identifier, institutional affiliation, and account approval status.
+
+Access to every protected endpoint is guarded by Python function decorators (\texttt{@require\_auth(allowed\_roles=[...])}). Table \ref{tab:rbac_matrix} details the Role-Based Access Control (RBAC) privilege matrix across all primary operations.
+
+\begin{table}[ht]
+\centering
+\caption{Role-Based Access Control (RBAC) Privilege Matrix}
+\label{tab:rbac_matrix}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Functional Operation / API Route} & \textbf{Student} & \textbf{Recruiter} & \textbf{College (TPO)} & \textbf{Admin} \\ \hline
+Public Registration \& Login & Yes & Yes & Yes & System Only \\ \hline
+Onboarding \& Profile Setup & Yes & No & No & No \\ \hline
+Resume Upload, AI Parse \& Replace & Yes & Read-only & Read-only & Full Access \\ \hline
+GitHub Account OAuth \& Repository Evidence & Yes & Read-only & Read-only & Full Access \\ \hline
+Learning Roadmap Generation \& Skill Gaps & Yes & No & Read-only & Full Access \\ \hline
+Coding Assessment \& Mock Interview Submission & Yes & Review & No & Full Access \\ \hline
+Job Application Submission & Yes & No & No & No \\ \hline
+Post / Edit Job Requisitions & No & Yes & Read-only & Full Access \\ \hline
+Candidate Matching \& Shortlisting (60/25/15) & No & Yes & Read-only & Full Access \\ \hline
+1-Click Individual \& Bulk Recruiter Email & No & Yes & No & Full Access \\ \hline
+College Placement Macro Analytics & No & No & Own College Only & All Colleges \\ \hline
+Institutional Report Export (CSV/JSON) & No & No & Own College Only & Full Access \\ \hline
+User Account Moderation \& Scoring Weight Tuning & No & No & No & Yes \\ \hline
+Security Audit Log Inspection & No & No & No & Yes \\ \hline
+\end{tabular}%
+}
+\end{table}
+
+\section{Database Schema Design and Collections}
+The persistence architecture is structured into normalized and indexed MongoDB collections:
+\begin{itemize}
+    \item \textbf{\texttt{users}:} Stores identity credentials, role tags, hashed passwords, MFA status, email verification tokens, password reset tokens, college affiliation, skills list, headline, and placement status (\texttt{Eligible}, \texttt{Placed}, \texttt{On Hold}). Indexed on \texttt{email} (unique), \texttt{role}, and \texttt{collegeId}.
+    \item \textbf{\texttt{resumes}:} Stores original filename, unique disk UUID filename, extracted skills array, ATS baseline score, experience years, education, strengths, and suggested improvements. Indexed on \texttt{userId} and \texttt{uploadedAt}.
+    \item \textbf{\texttt{jobs}:} Represents recruiter job postings, including title, company, job description, essential skills array, secondary skills array, minimum GPA, salary range, drive date, and requisition status (\texttt{active}, \texttt{closed}).
+    \item \textbf{\texttt{applications}:} Links students to job requisitions. Captures match score, pipeline stage (\texttt{Applied}, \texttt{AI Screened}, \texttt{Shortlisted}, \texttt{Interview}, \texttt{Selected}, \texttt{Rejected}), applied date, and evaluation notes.
+    \item \textbf{\texttt{recruiter\_feedback}:} Contains structured qualitative feedback submitted by recruiters following interview rounds, indexed on \texttt{studentId} and \texttt{jobId}.
+    \item \textbf{\texttt{evidence\_reports}:} Contains repository manifest inspection records, detected languages, test framework signatures, dependency listings, and the mandatory authorship disclaimer.
+    \item \textbf{\texttt{audit\_logs}:} Immutable chronological records logging security actions, actor IDs, roles, target entities, IP addresses, and timestamps.
+\end{itemize}
+
+\chapter{Core Algorithmic Frameworks}
+
+\section{Automated Resume Extraction and ATS Compatibility Scoring}
+The resume parsing pipeline combines structural extraction via \texttt{pdfplumber} with deterministic token analysis and generative NLP. When a student uploads a resume in PDF format:
+\begin{enumerate}
+    \item The document is validated against size (maximum 10MB) and format whitelist constraints (\texttt{.pdf}, \texttt{.docx}, \texttt{.txt}).
+    \item Text is extracted line by line from character coordinates, preserving block boundaries.
+    \item Technical competencies are matched against a curated dictionary of 150+ frameworks, databases, and programming languages using regular expression boundary matching.
+    \item An Applicant Tracking System (ATS) compatibility score ($S_{\text{ATS}}$) is computed based on structural completeness:
+    \begin{equation}
+    \label{eq:ats_score}
+    S_{\text{ATS}} = w_c \cdot C_{\text{contact}} + w_e \cdot C_{\text{education}} + w_s \cdot \min\left(100, \frac{|K_{\text{found}}|}{|K_{\text{expected}}|} \times 100\right) + w_x \cdot C_{\text{exp}}
+    \end{equation}
+    where $w_c = 0.15$, $w_e = 0.20$, $w_s = 0.45$, and $w_x = 0.20$ represent the component weights for contact verification, educational accreditation, technical skill density, and work experience representation, respectively.
+    \item When a student replaces a resume, the platform automatically unlinks the previous physical file from disk and deletes outdated resume records, ensuring complete synchronization between MongoDB metadata and server storage.
+\end{enumerate}
+
+\section{GitHub Project Evidence Verification Engine}
+Rather than treating self-reported resume skills as ground truth, the GitHub Verification Engine interfaces with the official GitHub REST API (v3) to collect empirical evidence from public repositories:
+\begin{itemize}
+    \item \textbf{Repository Metadata Inspection:} Retrieves primary language distributions, commit frequencies, repository creation dates, and fork status.
+    \item \textbf{Manifest File Dependency Extraction:} Inspects standard dependency manifests including \texttt{requirements.txt} / \texttt{Pipfile} for Python, \texttt{package.json} for Node.js, and \texttt{pom.xml} / \texttt{build.gradle} for Java. Manifest dependencies are scanned against known library signatures (e.g., matching \texttt{react} $\rightarrow$ "React Frontend", \texttt{pymongo} $\rightarrow$ "MongoDB Database", \texttt{pytest} $\rightarrow$ "QA Testing").
+    \item \textbf{Test and Documentation Signals:} Analyzes file directory trees to verify the existence of automated unit tests (\texttt{/tests}, \texttt{*.test.js}, \texttt{test\_*.py}) and comprehensive documentation (\texttt{README.md}).
+    \item \textbf{Authorship Limitation Disclaimer:} To uphold ethical evaluation standards, every generated evidence report embeds the mandatory disclaimer:
+    \begin{quote}
+    \textit{"Repository analysis identifies technical evidence in submitted repositories. It does not independently prove that the candidate personally authored every part of the project. Analysis does not constitute conclusive proof of sole individual authorship in team or forked repositories."}
+    \end{quote}
+\end{itemize}
+
+\section{Explainable Weighted Candidate Matching Algorithm}
+To evaluate candidate suitability for a specific job requisition, the platform executes a deterministic, multi-factor matching algorithm. Let a job requisition $J$ specify a set of essential skills $E = \{e_1, e_2, \dots, e_m\}$ and secondary skills $S = \{s_1, s_2, \dots, s_n\}$. Let candidate $C$ possess verified technical skills $K = \{k_1, k_2, \dots, k_p\}$ and an ATS baseline score $S_{\text{ATS}} \in [0, 100]$.
+
+The overall candidate match score $M(C, J)$ is formulated as:
+\begin{equation}
+\label{eq:match_score}
+M(C, J) = W_{\text{essential}} \cdot S_{\text{essential}} + W_{\text{secondary}} \cdot S_{\text{secondary}} + W_{\text{baseline}} \cdot S_{\text{ATS}}
+\end{equation}
+
+where:
+\begin{align}
+S_{\text{essential}} &= \left( \frac{|K \cap E|}{|E|} \right) \times 100, \quad (|E| > 0) \label{eq:s_essential}\\[0.2cm]
+S_{\text{secondary}} &= \left( \frac{|K \cap S|}{|S|} \right) \times 100, \quad (|S| > 0) \label{eq:s_secondary}
+\end{align}
+
+Default normalized weights calibrated through recruiter empirical testing are:
+\begin{equation}
+W_{\text{essential}} = 0.60, \quad W_{\text{secondary}} = 0.25, \quad W_{\text{baseline}} = 0.15
+\end{equation}
+subject to the invariant:
+\begin{equation}
+W_{\text{essential}} + W_{\text{secondary}} + W_{\text{baseline}} = 1.00
+\end{equation}
+
+The platform returns an explainable breakdown alongside the composite percentage, reporting exactly which essential skills were matched, which were missing, and the individual component contributions.
+
+\section{Secure Coding Assessment Execution Sandbox}
+Online technical evaluation requires executing arbitrary candidate code submissions securely. The platform implements an isolated subprocess sandbox:
+\begin{itemize}
+    \item The candidate's code is written to an ephemeral scratch file within an isolated temporary directory.
+    \item The code is executed using Python's \texttt{subprocess.Popen} with decoupled input/output streams.
+    \item \textbf{Execution Time Limit:} A strict wall-clock timeout ($T_{\text{limit}} = 2.0\text{ seconds}$) is enforced. If the process exceeds this threshold, a \texttt{SIGKILL} is dispatched, and the submission status is flagged as \texttt{TIME\_LIMIT\_EXCEEDED}.
+    \item \textbf{Memory Containment:} On supported environments, memory allocation is restricted to 128MB.
+    \item Test inputs are piped into standard input, and the resulting standard output is trimmed and compared against expected deterministic outputs to calculate test case pass rates.
+\end{itemize}
+
+\section{Asynchronous Bulk Recruiter Email Engine}
+When recruiters communicate with batches of applicants, the platform prevents web thread blocking and candidate data leakage through an asynchronous mail dispatcher:
+\begin{enumerate}
+    \item \textbf{Dynamic Interpolation:} Templates support standardized merge fields, replacing placeholders (\texttt{\{\{student\_name\}\}}, \texttt{\{\{company\_name\}\}}, \texttt{\{\{job\_title\}\}}, \texttt{\{\{interview\_date\}\}}) with verified values from database records.
+    \item \textbf{Anti-Leak Recipient Isolation:} In mass dispatches, emails are dispatched individually per recipient or delivered using Blind Carbon Copy (BCC). No candidate's email address is ever exposed to other candidates in public \texttt{To} or \texttt{Cc} headers.
+    \item \textbf{Rate Limiting and Retry Queue:} Outgoing dispatches are throttled to comply with provider burst rate limits. Failed deliveries are logged with bounce codes and placed into an automatic retry queue.
+\end{enumerate}
+
+\chapter{System Implementation Details}
+
+\section{Frontend Module Decomposition}
+The frontend architecture is organized into reusable components, modular views, and stateful contexts:
+\begin{itemize}
+    \item \textbf{\texttt{App.jsx}:} Root router orchestrating navigation between the Landing View, Student Login / Onboarding, Recruiter Workspace, College Dashboard, and Admin Console.
+    \item \textbf{\texttt{StudentDashboard.jsx} \& Subcomponents:} Houses the Application Tracker, Resume Parser Modal, GitHub Verification View, Career Readiness Radar, and Mock Interview Simulator.
+    \item \textbf{\texttt{RecruiterDashboard.jsx}:} Implements job requisition CRUD, candidate talent pool filtering, weighted applicant matching cards, interview scheduling modal, and the email composer.
+    \item \textbf{\texttt{CollegeDashboard.jsx} \& \texttt{CollegeView.jsx}:} Renders institutional KPI cards, dynamic placement conversion graphs, department-wise skill heatmaps, student clearance toggles, and report export buttons (JSON and CSV).
+    \item \textbf{\texttt{AdminDashboard.jsx}:} Root governance console displaying live platform statistics, user status toggles, RBAC assignment, scoring weight sliders, and security audit log tables with severity filtering.
+\end{itemize}
+
+\section{Backend RESTful API Routes}
+The backend exposes clean RESTful endpoints structured across modular Flask Blueprints:
+\begin{itemize}
+    \item \textbf{Authentication Blueprint (\texttt{/api/v1/auth}):} \texttt{POST /register}, \texttt{POST /login}, \texttt{GET /me}, \texttt{POST /logout}, \texttt{POST /forgot-password}, \texttt{POST /reset-password}, \texttt{POST /verify-email}, \texttt{POST /toggle-mfa}.
+    \item \textbf{Student Blueprint (\texttt{/api/v1/student}):} \texttt{GET /profile}, \texttt{PUT /profile}, \texttt{POST /onboarding}, \texttt{GET /career-readiness}, \texttt{POST /roadmap/generate}, \texttt{GET /feedback}.
+    \item \textbf{Resume Blueprint (\texttt{/api/v1/resumes}):} \texttt{POST /upload}, \texttt{GET /latest}, \texttt{GET /<id>/file}, \texttt{PUT /extracted-data}.
+    \item \textbf{GitHub Blueprint (\texttt{/api/v1/github}):} \texttt{POST /connect}, \texttt{GET /status}, \texttt{GET /repositories}, \texttt{POST /analyze}, \texttt{GET /evidence}.
+    \item \textbf{Jobs Blueprint (\texttt{/api/v1/jobs}):} \texttt{GET /}, \texttt{POST /}, \texttt{GET /<id>}, \texttt{POST /<id>/apply}.
+    \item \textbf{Recruiter Blueprint (\texttt{/api/v1/recruiter}):} \texttt{GET /candidates}, \texttt{POST /interviews/schedule}, \texttt{POST /emails/send}, \texttt{GET /email-templates}.
+    \item \textbf{College Blueprint (\texttt{/api/v1/colleges}):} \texttt{GET /<id>/analytics}, \texttt{GET /<id>/skill-gaps}, \texttt{PATCH /students/<id>/eligibility}, \texttt{GET /<id>/reports/export}.
+    \item \textbf{Admin Blueprint (\texttt{/api/v1/admin}):} \texttt{GET /stats}, \texttt{GET /users}, \texttt{PATCH /users/<id>/status}, \texttt{GET /scoring-weights}, \texttt{PUT /scoring-weights}, \texttt{GET /audit-logs}.
+\end{itemize}
+
+\section{Database Aggregation Pipelines for College Analytics}
+Rather than relying on static or hardcoded counts, the TPO analytics engine executes real-time MongoDB aggregation pipelines. For example, the departmental placement conversion aggregation is implemented as:
+\begin{verbatim}
+pipeline = [
+    {"$match": {"role": "student", "collegeId": col_id}},
+    {"$group": {
+        "_id": "$department",
+        "total": {"$sum": 1},
+        "placed": {"$sum": {
+            "$cond": [{"$eq": ["$placementStatus", "Placed"]}, 1, 0]
+        }},
+        "avgReadiness": {"$avg": "$readinessScore"}
+    }}
+]
+dept_docs = list(db.users.aggregate(pipeline))
+\end{verbatim}
+This aggregation dynamically calculates the placement percentage and readiness averages per engineering discipline while correctly returning zero-count statistics for freshly provisioned colleges.

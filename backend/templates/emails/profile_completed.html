@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="email-title">Your Profile is Ready, {{ name }}!</div>
+<div class="greeting">
+  Congratulations! You have successfully completed your candidate onboarding and academic profile on Smart Hiring.
+</div>
+
+<p style="color: #475569; font-size: 15px; margin-bottom: 20px;">
+  Recruiters actively prioritize candidates with verified academic and professional credentials. Your profile is now visible to visiting campus recruiters and hiring managers.
+</p>
+
+<div class="info-card">
+  <table width="100%" cellpadding="6" cellspacing="0">
+    <tr>
+      <td width="35%" class="info-label">Institution</td>
+      <td class="info-value">{{ college | default(collegeName | default("University")) }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Degree &amp; Branch</td>
+      <td class="info-value">{{ degree | default("Engineering") }} &bull; {{ department | default("Computer Science") }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Graduation Year</td>
+      <td class="info-value">{{ graduationYear | default("2026") }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Placement Status</td>
+      <td><span class="badge badge-success">Eligible &bull; In Process</span></td>
+    </tr>
+  </table>
+</div>
+
+<div class="btn-container">
+  <a href="{{ dashboard_url | default(frontend_url) }}" class="btn-primary">
+    Explore Matching Job Openings &rarr;
+  </a>
+</div>
+
+<p style="color: #64748b; font-size: 13px; line-height: 1.5;">
+  <strong>Tip:</strong> Upload your latest resume to automatically populate your verified technical skills and unlock explainable 60/25/15 AI match scorecards!
+</p>
+{% endblock %}

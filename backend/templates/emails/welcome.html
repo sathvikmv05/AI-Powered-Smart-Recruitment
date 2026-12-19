@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="email-title">Welcome to Smart Hiring, {{ name }}!</div>
+<div class="greeting">
+  We are thrilled to welcome you to the <strong>Smart Hiring AI-Powered Recruitment &amp; Placement Platform</strong>.
+</div>
+
+<p style="color: #475569; font-size: 15px; margin-bottom: 24px;">
+  Your account has been registered successfully with the role: 
+  <span class="badge badge-info">{{ role | capitalize }}</span>.
+</p>
+
+<div class="info-card">
+  <div style="font-weight: 700; color: #0f172a; margin-bottom: 12px; font-size: 14px;">Next Steps to Accelerate Your Journey:</div>
+  {% if role == "student" %}
+  <ul style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.8;">
+    <li>Complete your multi-step candidate profile &amp; academic details.</li>
+    <li>Upload your resume for instant <strong>pdfplumber</strong> parsing and AI ATS scoring.</li>
+    <li>Discover tailored jobs scored by our explainable <strong>60/25/15 AI matching engine</strong>.</li>
+    <li>Practice with our interactive AI Mock Interview Coach.</li>
+  </ul>
+  {% elif role == "recruiter" %}
+  <ul style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.8;">
+    <li>Set up your corporate profile and configure recruitment preferences.</li>
+    <li>Post technical &amp; campus job openings with automated AI screening thresholds.</li>
+    <li>Review ranked applicants and utilize 1-Click bulk screening to build your pipeline.</li>
+    <li>Coordinate interview schedules and collaborate with college placement cells.</li>
+  </ul>
+  {% elif role == "college" %}
+  <ul style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.8;">
+    <li>Manage student eligibility clearances and institutional placement metrics.</li>
+    <li>Schedule and host campus placement drives with verified partner companies.</li>
+    <li>Track live placement status and audit recruitment activities.</li>
+  </ul>
+  {% else %}
+  <ul style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.8;">
+    <li>Monitor platform health, AI engine metrics, and n8n recruitment automations.</li>
+    <li>Oversee user management, role authorizations, and immutable audit logs.</li>
+  </ul>
+  {% endif %}
+</div>
+
+<div class="btn-container">
+  <a href="{{ dashboard_url | default(frontend_url) }}" class="btn-primary">
+    Access Your Dashboard &rarr;
+  </a>
+</div>
+
+<p style="color: #64748b; font-size: 13px; text-align: center; margin-top: 24px;">
+  If you have any questions or require assistance, our support team is available 24/7.
+</p>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="email-title">Application Submitted: {{ job_title }}</div>
+<div class="greeting">
+  Hi {{ name }}, thank you for applying! Your application has been successfully submitted to <strong>{{ company }}</strong>.
+</div>
+
+<p style="color: #475569; font-size: 15px; margin-bottom: 20px;">
+  Your verified candidate profile, skills, and resume have been queued for candidate ranking and recruiter review.
+</p>
+
+<div class="info-card">
+  <table width="100%" cellpadding="6" cellspacing="0">
+    <tr>
+      <td width="35%" class="info-label">Role</td>
+      <td class="info-value">{{ job_title }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Company</td>
+      <td class="info-value">{{ company }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Application Date</td>
+      <td class="info-value">{{ applied_date | default("Today") }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Initial Status</td>
+      <td>
+        <span class="badge badge-info">{{ status | default("Applied") }}</span>
+        {% if match_score %}
+          <span class="badge badge-success" style="margin-left: 6px;">{{ match_score }}% AI Match</span>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+</div>
+
+<div class="btn-container">
+  <a href="{{ dashboard_url | default(frontend_url) }}" class="btn-primary">
+    Track Application Status &rarr;
+  </a>
+</div>
+
+<p style="color: #64748b; font-size: 13px; line-height: 1.5;">
+  <strong>What happens next:</strong> The hiring team at {{ company }} will review your scorecard. If shortlisted, you will receive an interview invitation directly via email and in your platform dashboard.
+</p>
+{% endblock %}

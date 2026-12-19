@@ -1,0 +1,42 @@
+services:
+  # Flask Backend Web Service
+  - type: web
+    name: smarthire-backend
+    runtime: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT backend.wsgi:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.8
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: MONGO_URI
+        sync: false # Set in Render Dashboard from MongoDB Atlas
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: N8N_WEBHOOK_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+
+  # React Vite Frontend Static Site
+  - type: web
+    name: smarthire-frontend
+    runtime: static
+    region: oregon
+    plan: free
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://smarthire-backend.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html

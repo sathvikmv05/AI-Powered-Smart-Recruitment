@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236366f1'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Hire | AI-Powered Intelligent Hiring & Placement Platform</title>
+    <meta name="description" content="AI-based intelligent hiring platform connecting Students, Recruiters, and Admins with GenAI resume matching, UAG security, and n8n automated workflows." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+      window.addEventListener('error', function(e) {
+        var el = document.getElementById('debug-error');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'debug-error';
+          el.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#0d1117;color:#f87171;padding:2rem;font-family:monospace;z-index:999999;overflow:auto;white-space:pre-wrap;font-size:15px;line-height:1.6;';
+          var title = document.createElement('h2');
+          title.style.color = '#ef4444';
+          title.textContent = '⚠️ Runtime Error Detected:';
+          el.appendChild(title);
+          document.body ? document.body.appendChild(el) : document.documentElement.appendChild(el);
+        }
+        var p = document.createElement('pre');
+        p.textContent = '[Error]: ' + (e.message || e.error || e) + '\nLocation: ' + (e.filename || '') + ':' + (e.lineno || '') + '\n' + (e.error && e.error.stack ? e.error.stack : '');
+        el.appendChild(p);
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        var el = document.getElementById('debug-error');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'debug-error';
+          el.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#0d1117;color:#f87171;padding:2rem;font-family:monospace;z-index:999999;overflow:auto;white-space:pre-wrap;font-size:15px;line-height:1.6;';
+          var title = document.createElement('h2');
+          title.style.color = '#ef4444';
+          title.textContent = '⚠️ Unhandled Promise Rejection:';
+          el.appendChild(title);
+          document.body ? document.body.appendChild(el) : document.documentElement.appendChild(el);
+        }
+        var p = document.createElement('pre');
+        p.textContent = (e.reason ? (e.reason.stack || e.reason.message || e.reason) : e);
+        el.appendChild(p);
+      });
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

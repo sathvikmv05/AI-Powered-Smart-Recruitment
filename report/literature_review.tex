@@ -1,0 +1,53 @@
+\chapter{Literature Survey}
+
+\section{Related Works and Theoretical Foundations}
+The modern computer science literature in automated talent acquisition, automated code grading, and skill recommendation spans four distinct paradigms: Natural Language Processing for resume parsing, version control analysis for developer evaluation, multi-criteria decision models for applicant ranking, and secure sandboxing for online coding assessment.
+
+\subsection{Natural Language Processing in Resume Parsing and ATS}
+Early Applicant Tracking Systems (ATS) relied exclusively on exact keyword matching and Boolean queries. As established by Mihçak et al. \cite{bib:mihcak}, static feature matching fails when faced with semantic synonyms, formatting variations, or lexical ambiguities. Parasuraman et al. \cite{bib:parasuraman} demonstrated that keyword-based parsers encourage "resume padding"—wherein applicants insert hidden white-text keywords to artificially inflate match scores without possessing genuine competency. 
+
+Recent advancements leverage Named Entity Recognition (NER) and pre-trained Transformer architectures (BERT, RoBERTa, and LLMs). Zhang et al. \cite{bib:zhang} investigated Bidirectional Encoder representations for extracting educational qualifications, technical competencies, and temporal experience durations from unstructured resumes. While deep learning models achieve superior extraction accuracy, they frequently hallucinate or fail when encountering non-standard layout templates. Consequently, a hybrid approach combining structural text extraction tools (such as \texttt{pdfplumber}) with deterministic dictionary fallbacks alongside LLM semantic synthesis provides the highest real-world reliability.
+
+\subsection{Developer Profiling and Technical Evidence from Version Control}
+With the global adoption of open-source development, researchers have increasingly investigated developer profiling through code repository analysis. Dabbish et al. \cite{bib:dabbish} explored transparency in collaborative software development on GitHub, demonstrating that source code repositories, commit histories, and pull requests provide strong empirical signals regarding a programmer's technical skills. 
+
+Kalliamvakou et al. \cite{bib:kalliamvakou} analyzed the promises and perils of mining GitHub for software engineering research, highlighting that a substantial portion of public repositories represent student assignments, forks, or abandoned experiments. Their findings emphasize that repository presence alone does not establish sole authorship. Therefore, automated verification platforms must examine manifest dependencies (\texttt{requirements.txt}, \texttt{package.json}), framework structures, and language distributions, while explicitly including transparent limitations disclaimers to prevent erroneous authorship attributions.
+
+\subsection{Multi-Criteria Recommender Systems in Talent Acquisition}
+Recommender systems in recruitment typically map candidate feature vectors to job requisition embeddings. Malinowski et al. \cite{bib:malinowski} proposed a bilateral matching model for human resource management that balances candidate preferences with employer prerequisites. Traditional single-score cosine similarity models treat all skills uniformly, frequently penalizing candidates who possess essential competencies but lack obscure ancillary libraries.
+
+To resolve this, Multi-Attribute Utility Theory (MAUT) and weighted multi-tiered scoring have been adopted in modern enterprise systems. By categorizing skills into Essential Prerequisite Competencies, Secondary Framework Preferences, and Baseline ATS Presentation Quality, systems achieve mathematically explainable rankings that reflect real-world hiring committee decisions.
+
+\subsection{Secure Code Execution Sandboxes for Assessment}
+Automated evaluation of candidate source code requires executing untrusted, user-submitted code in real time. Forisek \cite{bib:forisek} studied security and resource control in programming contest platforms, noting that without strict isolation, malicious scripts can perform denial-of-service (DoS) attacks, infinite recursion, disk exhaustion, or unauthorized socket communication. 
+
+Modern architectures utilize lightweight OS virtualization, containerization (Docker, cgroups), or managed subprocess execution with strict operating system process limiters. Enforcing precise execution time limits (e.g., 2.0 seconds) and memory quotas (e.g., 128MB) is critical to preserving server stability during concurrent campus evaluation drives.
+
+\section{Comparative Study of Existing Systems}
+To establish the research and engineering novelty of \textbf{VerifiHire AI}, Table \ref{tab:comp_study} provides a structured comparative analysis against leading existing recruitment and placement platforms.
+
+\begin{table}[ht]
+\centering
+\caption{Comparative Analysis: Existing Recruitment Platforms vs. VerifiHire AI}
+\label{tab:comp_study}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Feature / Capability} & \textbf{LinkedIn} & \textbf{HackerRank} & \textbf{Superset (TPO)} & \textbf{Handshake} & \textbf{VerifiHire AI} \\ \hline
+Automated ATS Resume Parsing & Partial & No & Basic & Basic & \textbf{Yes (pdfplumber + NLP)} \\ \hline
+GitHub Dependency Evidence Verification & No & No & No & No & \textbf{Yes (Manifest Parsing)} \\ \hline
+Authorship Transparency Disclaimer & No & No & No & No & \textbf{Yes (Mandatory)} \\ \hline
+Explainable Weighted Matching (60/25/15) & No & No & No & No & \textbf{Yes (Configurable)} \\ \hline
+Bloom's Taxonomy Roadmap Generation & No & No & No & No & \textbf{Yes (12+ Frameworks)} \\ \hline
+Multi-Role RBAC (4 Stakeholders) & No & No & Partial & Partial & \textbf{Yes (Student, Recruiter, TPO, Admin)} \\ \hline
+Interactive AI Mock Interviewing & Basic & No & No & No & \textbf{Yes (Real-time Speech + Text)} \\ \hline
+Secure Subprocess Coding Sandbox & No & Yes & No & No & \textbf{Yes (Timeout + Memory Limiter)} \\ \hline
+1-Click Anti-Leak Bulk Recruiter Email & No & No & Basic & Basic & \textbf{Yes (BCC + Rate Limiting)} \\ \hline
+Dynamic College Placement Analytics & No & No & Semi-manual & Semi-manual & \textbf{Yes (Live MongoDB Aggregations)} \\ \hline
+Institutional CSV \& JSON Report Export & No & No & CSV only & CSV only & \textbf{Yes (Full Audit Export)} \\ \hline
+\end{tabular}%
+}
+\end{table}
+
+\section{Summary of Gaps Identified}
+As revealed in Table \ref{tab:comp_study}, existing commercial solutions operate in isolated silos: coding assessment platforms (such as HackerRank) lack holistic resume parsing and placement governance; professional networks (such as LinkedIn) lack authenticated code repository verification; and existing campus placement portals (such as Superset) rely on manual spreadsheet entries without intelligent skill gap diagnostics. \textbf{VerifiHire AI} addresses this gap by synthesizing ATS resume parsing, GitHub evidence authentication, explainable candidate ranking, sandboxed code execution, and real-time institutional placement analytics into a unified, secure platform.

@@ -1,0 +1,190 @@
+{
+  "name": "Smart Hiring - AI Resume Screening & Placement Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "recruitment-events",
+        "options": {
+          "responseCode": 200,
+          "responseData": "allEntries"
+        }
+      },
+      "id": "node-webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $headers['x-n8n-webhook-secret'] }}",
+              "operation": "equals",
+              "value2": "n8n_secret_token_smarthire_2026"
+            }
+          ]
+        }
+      },
+      "id": "node-verify-secret",
+      "name": "Verify Secret",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/v1/resumes/parse-text",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"{{ $json.body.resumeText }}\"\n}"
+      },
+      "id": "node-resume-extractor",
+      "name": "GenAI Resume Extractor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [640, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Calculate Compatibility Matrix using 60/25/15 weights\nconst candidate = $input.first().json;\nconst job = $('Webhook Trigger').first().json.body.job || {};\nconst essential = job.essentialSkills || ['React', 'TypeScript', 'Python'];\nconst secondary = job.secondarySkills || ['Docker', 'PostgreSQL'];\nconst candSkills = (candidate.analysis?.extractedSkills || []).map(s => s.toLowerCase());\n\nconst essentialMatched = essential.filter(s => candSkills.includes(s.toLowerCase()));\nconst secondaryMatched = secondary.filter(s => candSkills.includes(s.toLowerCase()));\n\nconst essentialScore = (essentialMatched.length / essential.length) * 60;\nconst secondaryScore = (secondaryMatched.length / secondary.length) * 25;\nconst qualityScore = (Math.min(100, candidate.analysis?.resumeScore || 85) / 100) * 15;\n\nconst totalScore = Math.min(99, Math.round(essentialScore + secondaryScore + qualityScore));\nconst threshold = job.screeningThreshold || 75;\n\nreturn [{\n  json: {\n    applicationId: $('Webhook Trigger').first().json.body.applicationId,\n    score: totalScore,\n    threshold: threshold,\n    passed: totalScore >= threshold,\n    essentialMatched,\n    secondaryMatched\n  }\n}];"
+      },
+      "id": "node-compatibility-matrix",
+      "name": "Compatibility Matrix (60/25/15)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.passed }}",
+              "operation": "equals",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-threshold-filter",
+      "name": "Threshold Filter (>= 75%)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1100, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/v1/webhooks/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-Webhook-Secret",
+              "value": "n8n_secret_token_smarthire_2026"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"applicationId\": \"{{ $json.applicationId }}\",\n  \"status\": \"Shortlisted\",\n  \"score\": {{ $json.score }},\n  \"idempotencyKey\": \"n8n_evt_{{ $json.applicationId }}_{{ $now.timestamp }}\"\n}"
+      },
+      "id": "node-status-update",
+      "name": "Applicant Status Update",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1340, 100]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/v1/webhooks/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-Webhook-Secret",
+              "value": "n8n_secret_token_smarthire_2026"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"applicationId\": \"{{ $json.applicationId }}\",\n  \"status\": \"AI Screened\",\n  \"score\": {{ $json.score }},\n  \"idempotencyKey\": \"n8n_evt_{{ $json.applicationId }}_{{ $now.timestamp }}\"\n}"
+      },
+      "id": "node-screened-update",
+      "name": "Applicant Status Screened",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1340, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Verify Secret",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Secret": {
+      "main": [
+        [
+          {
+            "node": "GenAI Resume Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenAI Resume Extractor": {
+      "main": [
+        [
+          {
+            "node": "Compatibility Matrix (60/25/15)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compatibility Matrix (60/25/15)": {
+      "main": [
+        [
+          {
+            "node": "Threshold Filter (>= 75%)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Threshold Filter (>= 75%)": {
+      "main": [
+        [
+          {
+            "node": "Applicant Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Applicant Status Screened",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

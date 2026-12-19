@@ -1,0 +1,128 @@
+\begin{appendices}
+
+\chapter{Sustainable Development Goals (SDGs) Addressed}
+
+The United Nations Sustainable Development Goals (SDGs) define a global blueprint for dignity, peace, and prosperity. \textbf{VerifiHire AI} directly addresses several critical goals by democratizing campus recruitment and establishing transparent, meritocratic access to enterprise opportunities.
+
+\begin{table}[ht]
+\centering
+\caption{United Nations Sustainable Development Goals (SDG) Alignment Matrix}
+\label{tab:sdg_table}
+\begin{tabular}{|c|l|c|p{7.5cm}|}
+\hline 
+\textbf{\#} & \textbf{Sustainable Development Goal (SDG)} & \textbf{Level} & \textbf{Relevance / Project Justification} \\ \hline
+1 & No Poverty & 1 & Facilitates high-quality employment, mitigating economic vulnerability. \\ \hline
+2 & Zero Hunger & 1 & Indirect outcome of sustainable household employment. \\ \hline
+3 & Good Health and Well-being & 1 & Reduces recruitment stress and candidate career anxiety. \\ \hline
+\textbf{4} & \textbf{Quality Education} & \textbf{3} & \textbf{Substantial:} Diagnoses curriculum skill gaps, offers personalized step-by-step learning roadmaps, and provides hands-on coding assessments. \\ \hline
+5 & Gender Equality & 2 & Objective algorithmic matching eliminates gender-identifying biases during initial screening. \\ \hline
+6 & Clean Water and Sanitation & 1 & Not directly applicable. \\ \hline
+7 & Affordable and Clean Energy & 1 & Efficient serverless compute reduces unnecessary cloud energy consumption. \\ \hline
+\textbf{8} & \textbf{Decent Work and Economic Growth} & \textbf{3} & \textbf{Substantial:} Connects engineering graduates with productive enterprise employment based on verified skills and fair compensation. \\ \hline
+\textbf{9} & \textbf{Industry, Innovation, and Infrastructure} & \textbf{3} & \textbf{Substantial:} Fosters digital talent infrastructure through AI matching, Git automation, and secure sandboxing. \\ \hline
+\textbf{10} & \textbf{Reduced Inequalities} & \textbf{3} & \textbf{Substantial:} Eliminates arbitrary institutional pedigree bias; candidates are ranked solely on verified code evidence rather than legacy college tiers. \\ \hline
+11 & Sustainable Cities and Communities & 1 & Enables distributed and remote employment opportunities. \\ \hline
+12 & Responsible Consumption and Production & 1 & Eliminates paper resumes and physical documentation workflows. \\ \hline
+13 & Climate Action & 1 & Fully digital hiring reduces travel-related carbon footprints for campus drives. \\ \hline
+14 & Life Below Water & 1 & Not directly applicable. \\ \hline
+15 & Life on Land & 1 & Not directly applicable. \\ \hline
+16 & Peace, Justice, and Strong Institutions & 2 & Promotes transparency and auditability through immutable security logging. \\ \hline
+17 & Partnerships for the Goals & 2 & Unites academia (colleges) and enterprise industry onto a shared verification platform. \\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{Attainment Levels:} 1: Slight / Low \hspace{0.5cm} 2: Moderate / Good \hspace{0.5cm} 3: Substantial / Excellent
+
+\newpage
+
+\chapter{Self-Assessment of the Project}
+
+Table \ref{tab:self_assessment} presents a comprehensive self-assessment outlining the specific engineering contributions mapped to Program Outcomes (POs) and Program Specific Outcomes (PSOs).
+
+\begin{table}[ht]
+\centering
+\caption{Project Engineering Self-Assessment and Contribution Matrix}
+\label{tab:self_assessment}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|l|p{8.5cm}|c|}
+\hline 
+\textbf{\#} & \textbf{PO and PSO} & \textbf{Contribution from the VerifiHire AI Project} & \textbf{Level} \\ \hline
+1 & \textbf{PO1: Engineering Knowledge} & Applied computer science fundamentals including discrete mathematics, string parsing algorithms, tokenized cryptographic authentication (JWT, bcrypt), and database normalization. & 3 \\ \hline
+2 & \textbf{PO2: Problem Analysis} & Analyzed systemic recruitment inefficiencies, formulated mathematical matching models (60/25/15), and identified security boundaries in untrusted code execution. & 3 \\ \hline
+3 & \textbf{PO3: Design / Development} & Designed an end-to-end 3-tier full-stack system comprising React 19 SPA, Flask micro-services, and MongoDB persistence meeting specified institutional needs. & 3 \\ \hline
+4 & \textbf{PO4: Complex Investigations} & Investigated GitHub repository dependency structures, analyzed manifest parsing heuristics, and designed an explainable multi-factor scoring metric. & 3 \\ \hline
+5 & \textbf{PO5: Modern Tool Usage} & Utilized modern development tools including Vite, React 19, Python Flask, MongoDB, Pytest, Git, and pdfplumber to construct the solution. & 3 \\ \hline
+6 & \textbf{PO6: Engineer and Society} & Addressed societal challenges of graduate underemployment and hiring bias by establishing objective, evidence-based technical evaluation. & 2 \\ \hline
+7 & \textbf{PO7: Environment \& Sustainability} & Developed fully paperless digital recruitment pipelines reducing physical transit emissions during campus hiring drives. & 2 \\ \hline
+8 & \textbf{PO8: Ethics} & Implemented transparent authorship disclaimers, prevented candidate data leakage via BCC enforcement, and upheld strict data privacy. & 3 \\ \hline
+9 & \textbf{PO9: Individual \& Team Work} & Collaborated in an agile engineering team, conducted peer code reviews, and managed decoupled modular components effectively. & 3 \\ \hline
+10 & \textbf{PO10: Communication} & Authored comprehensive system documentation, API specifications, and this formal academic engineering report. & 3 \\ \hline
+11 & \textbf{PO11: Project Management} & Followed staged milestone delivery, automated regression test runs, and managed development workflows systematically. & 2 \\ \hline
+12 & \textbf{PSO1: Computing Systems} & Architected a reactive Single Page Application with optimized bundle delivery (2.3s build) and sub-second RESTful API response latencies. & 3 \\ \hline
+13 & \textbf{PSO2: Communication \& Security} & Secured networked REST endpoints with Bearer token authentication, input sanitization, token invalidation, and isolated sandboxing. & 3 \\ \hline
+14 & \textbf{PSO3: Information Management} & Engineered normalized MongoDB collections with compound indexing and native aggregation pipelines for live institutional placement analytics. & 3 \\ \hline
+\end{tabular}%
+}
+\end{table}
+
+\textbf{Attainment Levels:} 1: Slight / Low \hspace{0.5cm} 2: Moderate / Good \hspace{0.5cm} 3: Substantial / Excellent
+
+\newpage
+
+\chapter{Sample API Payloads and Architecture Schemas}
+
+\section{Candidate Matching API Response (\texttt{/api/v1/jobs/<id>})}
+\begin{verbatim}
+{
+  "success": true,
+  "job": {
+    "id": "job_stripe_fe_01",
+    "title": "Full-Stack Software Engineer",
+    "company": "Stripe"
+  },
+  "candidateMatch": {
+    "compositeScore": 81.8,
+    "verdict": "High Match",
+    "essentialMatch": {
+      "score": 100.0,
+      "weight": 0.60,
+      "matched": ["Python", "React", "MongoDB"],
+      "missing": []
+    },
+    "secondaryMatch": {
+      "score": 33.3,
+      "weight": 0.25,
+      "matched": ["Docker"],
+      "missing": ["Redis", "AWS"]
+    },
+    "atsBaseline": {
+      "score": 90.0,
+      "weight": 0.15
+    }
+  }
+}
+\end{verbatim}
+
+\section{GitHub Evidence Report Payload (\texttt{/api/v1/github/analyze})}
+\begin{verbatim}
+{
+  "success": true,
+  "evidenceReport": {
+    "repository": "verifihire-microservices",
+    "primaryLanguages": ["Python", "JavaScript"],
+    "manifestDependencies": [
+      {"name": "flask", "category": "Backend Web Framework"},
+      {"name": "pymongo", "category": "Database Driver"},
+      {"name": "pytest", "category": "Testing & QA"}
+    ],
+    "testSuiteDetected": true,
+    "limitationsDisclaimer": "Repository analysis identifies technical 
+evidence in submitted repositories. It does not independently prove that 
+the candidate personally authored every part of the project. Analysis 
+does not constitute conclusive proof of sole individual authorship in 
+team or forked repositories."
+  }
+}
+\end{verbatim}
+
+\end{appendices}

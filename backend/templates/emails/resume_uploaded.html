@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="email-title">Resume Upload Confirmed</div>
+<div class="greeting">
+  Hi {{ name }}, we have received your resume file: <strong>{{ filename }}</strong>.
+</div>
+
+<p style="color: #475569; font-size: 15px; margin-bottom: 20px;">
+  Your document has been securely stored and sent to our AI parsing pipeline. Our engine is extracting your technical competencies, project experience, and calculating your ATS optimization score.
+</p>
+
+<div class="info-card">
+  <table width="100%" cellpadding="6" cellspacing="0">
+    <tr>
+      <td width="35%" class="info-label">Uploaded File</td>
+      <td class="info-value">{{ filename }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Upload Time</td>
+      <td class="info-value">{{ upload_time | default("Just now") }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Status</td>
+      <td><span class="badge badge-info">AI Parsing in Progress</span></td>
+    </tr>
+  </table>
+</div>
+
+<div class="btn-container">
+  <a href="{{ dashboard_url | default(frontend_url) }}" class="btn-primary">
+    View Resume Scorecard &rarr;
+  </a>
+</div>
+
+<p style="color: #64748b; font-size: 13px;">
+  You will receive a separate notification once the AI resume analysis and skill extraction finish.
+</p>
+{% endblock %}

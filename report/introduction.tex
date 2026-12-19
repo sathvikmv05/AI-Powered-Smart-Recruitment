@@ -1,0 +1,46 @@
+\chapter{Introduction}
+
+\section{Motivation and Background}
+Higher educational institutions in India and globally produce millions of engineering and technical graduates annually. Campus placements serve as the definitive benchmark for academic success, institutional accreditation, and career launching. However, contemporary campus talent acquisition continues to rely heavily on legacy workflows that are poorly equipped for modern technology requirements. 
+
+Talent acquisition teams are consistently inundated with hundreds of applicants per campus drive. Because traditional resumes represent unverified self-assertions, candidates routinely pad credentials with trendy buzzwords, leading to severe credential inflation. Consequently, recruiters are forced to rely on coarse, non-predictive filtering heuristics such as arbitrary GPA cut-offs or tier-one college branding. These crude filters systematically overlook highly skilled developers who possess proven coding capabilities but non-traditional academic records.
+
+Concurrently, students navigate hiring pipelines with zero transparency. When rejected, they rarely receive qualitative feedback identifying their specific technical deficiencies, leaving them confused regarding which competencies require remedial training. Furthermore, College Training and Placement Cells (TPOs) operate in information silos, manually compiling placement spreadsheets, struggling to verify institutional eligibility, and unable to identify curriculum skill gaps early enough to organize targeted interventions.
+
+The proliferation of public developer platforms, specifically GitHub, alongside advancements in Natural Language Processing (NLP) and Large Language Models (LLMs), presents a historic opportunity. By analyzing verifiable technical artifacts—such as committed repositories, build manifests, and execution unit tests—recruitment can transition from subjective keyword matching to objective, evidence-based competency verification. This forms the primary motivation behind the development of \textbf{VerifiHire AI}.
+
+\section{Problem Formulation}
+The conventional campus hiring process suffers from five foundational technical bottlenecks:
+\begin{enumerate}
+    \item \textbf{Unstructured Resume Ambiguity:} Resumes are formatted as heterogeneous PDF or DOCX files with irregular visual structures, multi-column layouts, and arbitrary terminologies, preventing uniform algorithmic evaluation.
+    \item \textbf{Lack of Technical Authorship Verification:} Self-reported skills on resumes are rarely authenticated against actual source code evidence, leading to extensive mismatch during technical interview rounds.
+    \item \textbf{Black-Box Candidate Ranking:} Conventional Applicant Tracking Systems (ATS) use proprietary keyword-stuffing formulas that lack explainability, denying recruiters clear insight into candidate suitability.
+    \item \textbf{Data Exposure in Bulk Communications:} In mass recruitment drives, recruiters dispatching updates frequently disclose private student email addresses in unsecured CC fields or trigger spam filters due to absent rate limits.
+    \item \textbf{Fragmented Institutional Governance:} Placement cells lack real-time aggregate visibility into department-wise placement conversions, median CTC compensation packages, and live accreditation analytics.
+\end{enumerate}
+
+\section{Objective of the Project}
+The primary objective of \textbf{VerifiHire AI} is to formulate, engineer, and validate an integrated autonomous recruitment and verification ecosystem with the following specific goals:
+\begin{itemize}
+    \item Develop an automated resume ingestion pipeline utilizing \texttt{pdfplumber} and generative language models to extract technical skills, quantify ATS baseline compatibility scores, and synchronize profile states.
+    \item Implement an official GitHub OAuth integration that inspects candidate repositories, parses package manifests (\texttt{requirements.txt}, \texttt{package.json}, \texttt{pom.xml}), maps framework dependencies, and compiles an evidence report with transparent authorship disclaimers.
+    \item Formulate an explainable weighted candidate matching algorithm that balances Essential Requirements (60\%), Secondary Preferences (25\%), and Baseline ATS Credentials (15\%).
+    \item Build an interactive AI Mock Interview engine and an isolated coding sandbox supporting real-time speech interaction and sandboxed code execution with timeout and memory enforcement.
+    \item Engineer a secure, rate-limited bulk email dispatching engine featuring dynamic placeholder interpolation (\texttt{\{\{student\_name\}\}}, \texttt{\{\{company\_name\}\}}) and mandatory BCC isolation to prevent data leakage.
+    \item Construct a real-time TPO Placement Analytics console powered by native MongoDB aggregation pipelines that reports departmental placement rates and skill gap heatmaps with strict institutional access controls.
+\end{itemize}
+
+\section{Scope and Boundaries}
+\textbf{VerifiHire AI} is architected for campus placement ecosystems, university career cells, and enterprise talent acquisition departments. The scope encompasses end-to-end candidate lifecycle operations from registration, resume parsing, and project authentication to recruiter shortlisting, interview scheduling, and institutional reporting. While the platform performs deep semantic inspection of public repositories, it explicitly establishes that repository presence indicates technical competence rather than conclusive proof of sole authorship in multi-contributor settings.
+
+\section{Organization of the Report}
+The remainder of this report is organized as follows:
+\begin{itemize}
+    \item \textbf{Chapter 2 - Literature Survey:} Reviews state-of-the-art research in automated ATS resume extraction, repository analysis, multi-criteria recommendation systems, and coding execution sandboxes, concluding with a comparative matrix.
+    \item \textbf{Chapter 3 - System Architecture and Design:} Details the three-tier micro-modular architecture, Unified Authentication Gateway (UAG), role-based privilege matrices, and MongoDB schema design.
+    \item \textbf{Chapter 4 - Core Algorithmic Frameworks:} Formulates the mathematical foundation of the 60/25/15 candidate matching algorithm, GitHub evidence matrix construction, and sandboxed execution constraints.
+    \item \textbf{Chapter 5 - System Implementation:} Documents the frontend React 19 / Vite component hierarchy, backend Flask RESTful routes, asynchronous email workers, and MongoDB aggregation pipelines.
+    \item \textbf{Chapter 6 - Experimental Results and Evaluation:} Presents empirical test suite results (79 Pytest suites, 15 E2E requirements), performance benchmarks, and UI telemetry.
+    \item \textbf{Chapter 7 - Conclusion and Future Work:} Summarizes the technical contributions, deployment readiness, and future research directions.
+    \item \textbf{Appendices \& Bibliography:} Outlines Sustainable Development Goals (SDG) compliance, CO-PO project self-assessment, and academic citations.
+\end{itemize}

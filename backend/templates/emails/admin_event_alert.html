@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="email-title">&#128276; Platform Event Alert: {{ event_title }}</div>
+<div class="greeting">
+  Hello {{ recipient_name | default("Administrator") }}, an important recruitment or administrative platform event occurred.
+</div>
+
+<div class="info-card" style="border-left: 4px solid #6366f1;">
+  <table width="100%" cellpadding="6" cellspacing="0">
+    <tr>
+      <td width="35%" class="info-label">Event Type</td>
+      <td class="info-value">{{ event_type }}</td>
+    </tr>
+    <tr>
+      <td class="info-label">Summary</td>
+      <td class="info-value">{{ message }}</td>
+    </tr>
+    {% if actor %}
+    <tr>
+      <td class="info-label">Triggered By</td>
+      <td class="info-value">{{ actor }}</td>
+    </tr>
+    {% endif %}
+    {% if target %}
+    <tr>
+      <td class="info-label">Entity / Target</td>
+      <td class="info-value">{{ target }}</td>
+    </tr>
+    {% endif %}
+    <tr>
+      <td class="info-label">Timestamp</td>
+      <td class="info-value">{{ timestamp | default("Just now") }}</td>
+    </tr>
+  </table>
+</div>
+
+<div class="btn-container">
+  <a href="{{ dashboard_url | default(frontend_url) }}" class="btn-primary" style="background-color: #4f46e5;">
+    Open Governance Console &rarr;
+  </a>
+</div>
+
+<p style="color: #64748b; font-size: 13px; text-align: center;">
+  This administrative notification was dispatched in accordance with platform security and placement governance policy.
+</p>
+{% endblock %}

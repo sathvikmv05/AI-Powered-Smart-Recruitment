@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if event_label %}
+<div style="margin-bottom: 10px;">
+  <span class="badge badge-info">{{ event_label }}</span>
+</div>
+{% endif %}
+<h1 class="email-title">{{ title | default(subject) }}</h1>
+<p class="greeting">Hi {{ name | default('Candidate') }},</p>
+
+{% if company_name or recruiter_name or job_title %}
+<p style="font-size: 13px; color: #64748b; margin: 0 0 16px;">
+  Message from <strong>{{ recruiter_name | default('Recruiter') }}</strong>{% if company_name %} at <strong>{{ company_name }}</strong>{% endif %}{% if job_title %} regarding <strong>{{ job_title }}</strong>{% endif %}.
+</p>
+{% endif %}
+
+<div style="font-size: 15px; color: #334155; line-height: 1.7; margin-bottom: 24px; white-space: pre-wrap;">{{ message_body | default(message) }}</div>
+
+{% if interview_date or interview_time or meeting_link %}
+<div class="info-card">
+  <div style="font-weight: 700; font-size: 14px; margin-bottom: 12px; color: #0f172a; display: flex; align-items: center; gap: 6px;">
+    <span>📅</span> Interview &amp; Scheduling Details
+  </div>
+  {% if interview_date %}
+  <div style="margin-bottom: 6px; font-size: 14px;">
+    <span class="info-label" style="display: inline-block; width: 90px; color: #64748b;">Date:</span>
+    <span class="info-value" style="color: #0f172a; font-weight: 600;">{{ interview_date }}</span>
+  </div>
+  {% endif %}
+  {% if interview_time %}
+  <div style="margin-bottom: 6px; font-size: 14px;">
+    <span class="info-label" style="display: inline-block; width: 90px; color: #64748b;">Time:</span>
+    <span class="info-value" style="color: #0f172a; font-weight: 600;">{{ interview_time }}</span>
+  </div>
+  {% endif %}
+  {% if meeting_link %}
+  <div style="margin-top: 14px;">
+    <a href="{{ meeting_link }}" class="btn-primary" style="font-size: 13px; padding: 8px 18px; text-decoration: none; border-radius: 6px; display: inline-block;">
+      Join Meeting Video Call &rarr;
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="btn-container" style="margin: 28px 0;">
+  <a href="{{ cta_url | default(dashboard_url | default(frontend_url)) }}" class="btn-primary">
+    {{ cta_text | default('Log in to VerifiHire AI & View Message') }} &rarr;
+  </a>
+</div>
+
+<div style="margin-top: 32px; padding-top: 18px; border-top: 1px solid #e2e8f0; font-size: 14px; color: #475569;">
+  <div style="font-weight: 700; color: #0f172a;">{{ recruiter_name | default('Recruiter') }}</div>
+  {% if company_name %}
+  <div style="color: #0f766e; font-weight: 600;">{{ company_name }}</div>
+  {% endif %}
+  {% if job_title %}
+  <div style="color: #64748b; font-size: 13px;">Requisition: {{ job_title }}</div>
+  {% endif %}
+</div>
+{% endblock %}
