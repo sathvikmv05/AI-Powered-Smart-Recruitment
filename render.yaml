@@ -35,7 +35,7 @@ services:
     routes:
       - type: rewrite
         source: /api/*
-        destination: https://smarthire-backend.onrender.com/api/*
+        destination: https://smarthire-backend-tb38.onrender.com/api/*
       - type: rewrite
         source: /*
         destination: /index.html
