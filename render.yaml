@@ -1,3 +1,4 @@
+
 services:
   # Flask Backend Web Service
   - type: web
@@ -15,7 +16,7 @@ services:
       - key: FLASK_DEBUG
         value: "0"
       - key: MONGO_URI
-        sync: false # Set in Render Dashboard from MongoDB Atlas
+        sync: false
       - key: SECRET_KEY
         generateValue: true
       - key: JWT_SECRET_KEY
@@ -29,7 +30,6 @@ services:
   - type: web
     name: smarthire-frontend
     runtime: static
-    region: oregon
     plan: free
     buildCommand: npm install && npm run build
     staticPublishPath: dist
