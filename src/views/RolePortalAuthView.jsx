@@ -56,21 +56,7 @@ export function RolePortalAuthView({ initialRole = null, onNavigateBack }) {
   const [resendingVerification, setResendingVerification] = useState(false);
 
   // Quick fill helper for presentation and evaluation
-  const handleQuickFillDemo = (role) => {
-    if (role === "student") {
-      setEmail("alex.rivera@stanford.edu");
-      setPassword("password123");
-    } else if (role === "recruiter") {
-      setEmail("sarah.chen@stripe.com");
-      setPassword("password123");
-    } else if (role === "college") {
-      setEmail("tpo@stanford.edu");
-      setPassword("password123");
-    } else if (role === "admin") {
-      setEmail("admin.vance@smarthire.org");
-      setPassword("password123");
-    }
-  };
+  
 
   const handleSelectPortal = (role, defaultTab = "login") => {
     setSelectedRole(role);
@@ -532,15 +518,7 @@ export function RolePortalAuthView({ initialRole = null, onNavigateBack }) {
             </div>
 
             {/* Presentation Quick-Fill Demo Button */}
-            <button
-              type="button"
-              onClick={() => handleQuickFillDemo(selectedRole)}
-              className="self-start sm:self-center px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold backdrop-blur-sm border border-white/20 transition flex items-center gap-1.5"
-              title="Fill demo credentials for rapid testing"
-            >
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>Fill Demo Credentials</span>
-            </button>
+            
           </div>
         </div>
 
@@ -651,7 +629,7 @@ export function RolePortalAuthView({ initialRole = null, onNavigateBack }) {
                   </label>
                   <button
                     type="button"
-                    onClick={() => { setShowForgotModal(true); setResetSubmitted(false); }}
+                    onClick={() => setShowForgotModal(true)}
                     className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition"
                   >
                     Forgot Password?
