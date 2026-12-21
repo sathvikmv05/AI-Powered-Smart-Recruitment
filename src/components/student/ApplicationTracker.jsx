@@ -176,7 +176,7 @@ export function ApplicationTracker({ applications: propApplications }) {
                   }}>
                     <Sparkles size={14} color="var(--accent-primary)" />
                     <span style={{ fontSize: "0.82rem", fontWeight: 750, color: "var(--accent-primary)" }}>
-                      Match Score: {app.matchScore || 95}%
+                      Match Score: {app.matchScore ?? 0}%
                     </span>
                   </div>
                 </div>

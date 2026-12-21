@@ -1,4 +1,5 @@
 import os
+import secrets
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -6,14 +7,16 @@ from dotenv import load_dotenv
 base_dir = Path(__file__).resolve().parent
 load_dotenv(base_dir / ".env")
 
+_runtime_secret = secrets.token_hex(32)
+
 class Config:
     PORT = int(os.getenv("PORT", 5000))
     ENV = os.getenv("FLASK_ENV", "development")
     DEBUG = os.getenv("FLASK_DEBUG", "1") == "1"
     
     # Security
-    SECRET_KEY = os.getenv("SECRET_KEY", "smarthire_jwt_secret_dev_key_2026_change_in_production")
-    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "smarthire_jwt_secret_dev_key_2026_change_in_production")
+    SECRET_KEY = os.getenv("SECRET_KEY", _runtime_secret)
+    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", _runtime_secret)
     JWT_EXPIRATION_HOURS = int(os.getenv("JWT_EXPIRATION_HOURS", 24))
     CORS_ORIGINS = os.getenv("CORS_ORIGINS", "*")
     
@@ -27,7 +30,7 @@ class Config:
     ALLOWED_EXTENSIONS = {"pdf", "txt", "docx"}
     
     # Automation & n8n
-    N8N_WEBHOOK_SECRET = os.getenv("N8N_WEBHOOK_SECRET", "n8n_secret_token_smarthire_2026")
+    N8N_WEBHOOK_SECRET = os.getenv("N8N_WEBHOOK_SECRET", _runtime_secret)
     N8N_WEBHOOK_URL = os.getenv("N8N_WEBHOOK_URL", "http://localhost:5678/webhook/recruitment-events")
     
     # AI Engine

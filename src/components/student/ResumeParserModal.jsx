@@ -48,14 +48,29 @@ export function ResumeParserModal({ isOpen, onClose }) {
       }
     }
 
-    // Fallback to client NLP parser if server offline or text mode
+    // Prefer the backend parser so text and file uploads use identical logic.
     try {
-      const textToParse = resumeText.trim() || `Resume of ${currentUser?.name || "Student"}\nEducation: Stanford University\nSkills: React, TypeScript, Python, Node.js, Git`;
-      const result = await parseResumeWithAI(textToParse, apiKey);
-      setParsedResult(result);
+      const textToParse = resumeText.trim();
+      if (!textToParse) {
+        setUploadError("Enter resume text before parsing.");
+        return;
+      }
+
+      const response = await resumesAPI.parseText(textToParse);
+      if (response?.analysis) {
+        setParsedResult(response.analysis);
+        return;
+      }
+
+      throw new Error("Backend parser returned no analysis.");
     } catch (err) {
-      setUploadError("Failed to parse resume text. Please verify formatting.");
-      console.error(err);
+      try {
+        const result = await parseResumeWithAI(resumeText.trim(), apiKey);
+        setParsedResult(result);
+      } catch (fallbackError) {
+        setUploadError("Failed to parse resume text. Please verify formatting.");
+        console.error(fallbackError);
+      }
     } finally {
       setIsParsing(false);
     }

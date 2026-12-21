@@ -49,7 +49,7 @@ export function JobExplorer() {
   // Filter & score jobs
   const scoredAndFilteredJobs = useMemo(() => {
     return jobs.map(job => {
-      const match = calculateJobMatch(currentUser?.skills || [], job, currentUser?.resumeScore || 85);
+      const match = calculateJobMatch(currentUser?.skills || [], job, currentUser?.resumeScore || 0);
       return { ...job, calculatedMatch: match };
     }).filter(job => {
       // Search match

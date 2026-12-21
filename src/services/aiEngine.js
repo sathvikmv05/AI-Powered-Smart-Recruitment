@@ -11,20 +11,47 @@ const KNOWN_SKILLS = [
   "Data Structures", "Algorithms", "System Design", "Microservices", "NLP", "Computer Vision"
 ];
 
+const SKILL_ALIASES = {
+  reactjs: "react", "react.js": "react",
+  ts: "typescript", js: "javascript", py: "python",
+  nodejs: "node.js", "node.js": "node.js", nextjs: "next.js",
+  "next.js": "next.js", "fast api": "fastapi", torch: "pytorch",
+  tf: "tensorflow", k8s: "kubernetes", postgres: "postgresql",
+  psql: "postgresql", mongo: "mongodb", "amazon web services": "aws",
+  "google cloud": "gcp", restful: "rest apis", "rest api": "rest apis",
+  "rest apis": "rest apis", tailwind: "tailwindcss", css: "css3",
+  html: "html5", "apache spark": "spark", golang: "go", ml: "machine learning",
+  genai: "generative ai", llm: "llms", llms: "llms", vuejs: "vue.js",
+  "vue.js": "vue.js", expressjs: "express", "express.js": "express",
+  cv: "computer vision"
+};
+
+function normalizeSkill(skill) {
+  const clean = String(skill || "").trim().toLowerCase();
+  return SKILL_ALIASES[clean] || clean;
+}
+
+function safeScore(value) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? Math.min(100, Math.max(0, parsed)) : 0;
+}
+
 /**
  * Calculates weighted match between a student profile and a job listing
  */
-export function calculateJobMatch(studentSkills = [], job = {}, resumeScore = 85) {
-  const sSkillsLower = (studentSkills || []).map(s => s.toLowerCase().trim());
-  
-  const essential = job.essentialSkills || [];
-  const secondary = job.secondarySkills || [];
+export function calculateJobMatch(studentSkills = [], job = {}, resumeScore = 0) {
+  const candidateSkills = new Set(
+    (studentSkills || []).map(normalizeSkill).filter(Boolean)
+  );
+
+  const essential = job.essentialSkills || job.essential_skills || [];
+  const secondary = job.secondarySkills || job.secondary_skills || [];
   
   const essentialMatched = [];
   const essentialMissing = [];
   
   essential.forEach(skill => {
-    if (sSkillsLower.includes(skill.toLowerCase().trim())) {
+    if (candidateSkills.has(normalizeSkill(skill))) {
       essentialMatched.push(skill);
     } else {
       essentialMissing.push(skill);
@@ -35,7 +62,7 @@ export function calculateJobMatch(studentSkills = [], job = {}, resumeScore = 85
   const secondaryMissing = [];
   
   secondary.forEach(skill => {
-    if (sSkillsLower.includes(skill.toLowerCase().trim())) {
+    if (candidateSkills.has(normalizeSkill(skill))) {
       secondaryMatched.push(skill);
     } else {
       secondaryMissing.push(skill);
@@ -43,13 +70,17 @@ export function calculateJobMatch(studentSkills = [], job = {}, resumeScore = 85
   });
 
   // Calculate weighted score
-  const essentialRatio = essential.length > 0 ? (essentialMatched.length / essential.length) : 1;
-  const secondaryRatio = secondary.length > 0 ? (secondaryMatched.length / secondary.length) : 1;
-  const baseResumeRatio = Math.min(100, Math.max(50, resumeScore || 85)) / 100;
+  const essentialRatio = essential.length > 0 ? (essentialMatched.length / essential.length) : 0;
+  const secondaryRatio = secondary.length > 0 ? (secondaryMatched.length / secondary.length) : 0;
+  const baseResumeRatio = safeScore(resumeScore) / 100;
 
   // Weight: 60% Essential Skills, 25% Secondary Skills, 15% Resume Overall Quality
-  let matchPercentage = Math.round((essentialRatio * 60) + (secondaryRatio * 25) + (baseResumeRatio * 15));
-  matchPercentage = Math.min(99, Math.max(35, matchPercentage));
+  const essentialContribution = essentialRatio * 60;
+  const secondaryContribution = secondaryRatio * 25;
+  const baselineContribution = baseResumeRatio * 15;
+  const matchPercentage = Math.min(100, Math.max(0, Math.round(
+    essentialContribution + secondaryContribution + baselineContribution
+  )));
 
   let fitLevel = "Moderate Match";
   let fitColor = "#f59e0b";
@@ -79,7 +110,29 @@ export function calculateJobMatch(studentSkills = [], job = {}, resumeScore = 85
     summary = `Developing fit. While your foundational skills are commendable, this role heavily emphasizes ${essentialMissing.slice(0, 3).join(', ')}. Consider building a project using these technologies.`;
   }
 
+  const matchedSkills = [...new Set([...essentialMatched, ...secondaryMatched])];
+  const missingSkills = [...new Set([...essentialMissing, ...secondaryMissing])];
+  const recommendations = [];
+  if (essentialMissing.length) recommendations.push(`Build evidence for ${essentialMissing.slice(0, 2).join(", ")}`);
+  if (secondaryMissing.length) recommendations.push(`Develop ${secondaryMissing[0]} experience`);
+  if (safeScore(resumeScore) < 85) recommendations.push("Improve resume detail with verified achievements");
+
   return {
+    overallScore: matchPercentage,
+    essentialScore: essentialContribution,
+    secondaryScore: secondaryContribution,
+    resumeQualityScore: safeScore(resumeScore),
+    matchedSkills,
+    missingSkills,
+    matchBreakdown: {
+      essentialRatio,
+      essentialContribution,
+      secondaryRatio,
+      secondaryContribution,
+      baselineRatio: baseResumeRatio,
+      baselineContribution
+    },
+    recommendations,
     score: matchPercentage,
     fitLevel,
     fitColor,
@@ -89,7 +142,7 @@ export function calculateJobMatch(studentSkills = [], job = {}, resumeScore = 85
     essentialMissing,
     secondaryMatched,
     secondaryMissing,
-    passedThreshold: matchPercentage >= (job.screeningThreshold || 70)
+    passedThreshold: matchPercentage >= (job.screeningThreshold || job.screening_threshold || 70)
   };
 }
 
@@ -98,119 +151,52 @@ export function calculateJobMatch(studentSkills = [], job = {}, resumeScore = 85
  * Returns radar chart data, strengths, missing skills, and an AI narrative.
  */
 export function calculateDetailedFitScore(student = {}, job = {}) {
-  const studentSkills = student.skills || [];
-  const sSkillsLower = studentSkills.map(s => s.toLowerCase().trim());
-
-  const essential = job.essentialSkills || [];
-  const secondary = job.secondarySkills || [];
-
-  // ── Dimension 1: Skills Match (essential 60% + secondary 40%) ──────────────
-  const essentialMatched = essential.filter(s => sSkillsLower.includes(s.toLowerCase().trim()));
-  const essentialMissing = essential.filter(s => !sSkillsLower.includes(s.toLowerCase().trim()));
-  const secondaryMatched = secondary.filter(s => sSkillsLower.includes(s.toLowerCase().trim()));
-  const secondaryMissing = secondary.filter(s => !sSkillsLower.includes(s.toLowerCase().trim()));
-
-  const essentialRatio = essential.length > 0 ? essentialMatched.length / essential.length : 1;
-  const secondaryRatio = secondary.length > 0 ? secondaryMatched.length / secondary.length : 1;
-  const skillsScore = Math.round((essentialRatio * 0.6 + secondaryRatio * 0.4) * 100);
-
-  // ── Dimension 2: Experience Match ─────────────────────────────────────────
-  const studentExp = student.experienceYears || 0;
-  const expLevel = job.experienceLevel || "";
-  let requiredMinExp = 0;
-  let requiredMaxExp = 3;
-  if (expLevel.includes("0-2") || expLevel.includes("Entry") || expLevel.includes("Junior")) {
-    requiredMinExp = 0; requiredMaxExp = 2;
-  } else if (expLevel.includes("1-3") || expLevel.includes("Early")) {
-    requiredMinExp = 1; requiredMaxExp = 3;
-  } else if (expLevel.includes("3-5") || expLevel.includes("Mid")) {
-    requiredMinExp = 3; requiredMaxExp = 5;
-  } else if (expLevel.includes("5+") || expLevel.includes("Senior")) {
-    requiredMinExp = 5; requiredMaxExp = 8;
-  }
-  let experienceScore;
-  if (studentExp >= requiredMinExp && studentExp <= requiredMaxExp + 2) {
-    experienceScore = 85 + Math.min(14, (studentExp - requiredMinExp) * 5);
-  } else if (studentExp < requiredMinExp) {
-    experienceScore = Math.max(45, 85 - (requiredMinExp - studentExp) * 15);
-  } else {
-    experienceScore = Math.max(70, 95 - (studentExp - requiredMaxExp - 2) * 5);
-  }
-  experienceScore = Math.min(99, Math.max(40, Math.round(experienceScore)));
-
-  // ── Dimension 3: Education Match ──────────────────────────────────────────
-  const edu = student.education || {};
-  const gpa = parseFloat(edu.gpa || student.gpa || "3.0");
-  const tierScore = edu.tier?.includes("Tier-1") ? 25 : edu.tier?.includes("Tier-2") ? 15 : 8;
-  const gpaScore = Math.min(35, Math.round((gpa / 4.0) * 35));
-  const degreeScore = (edu.degree?.includes("M.S") || edu.degree?.includes("Ph.D")) ? 30 : 20;
-  const educationScore = Math.min(99, Math.max(50, tierScore + gpaScore + degreeScore + 5));
-
-  // ── Dimension 4: Projects Match ───────────────────────────────────────────
-  const projects = student.projects || [];
-  let projectsScore = 50;
-  if (projects.length > 0) {
-    const allJobSkills = [...essential, ...secondary].map(s => s.toLowerCase());
-    const projectTechMatches = projects.reduce((total, p) => {
-      const tech = (p.tech || []).map(t => t.toLowerCase());
-      return total + tech.filter(t => allJobSkills.some(js => js.includes(t) || t.includes(js))).length;
-    }, 0);
-    projectsScore = Math.min(99, Math.max(55, 50 + (projects.length * 8) + (projectTechMatches * 5)));
-  }
-
-  // ── Dimension 5: Resume Quality ───────────────────────────────────────────
-  const resumeQuality = Math.min(99, Math.max(50, student.resumeScore || 75));
-
-  // ── Overall Weighted Score ─────────────────────────────────────────────────
-  const overallScore = Math.min(99, Math.max(35, Math.round(
-    skillsScore * 0.35 +
-    experienceScore * 0.20 +
-    educationScore * 0.20 +
-    projectsScore * 0.15 +
-    resumeQuality * 0.10
-  )));
-
-  // ── Recommendation ────────────────────────────────────────────────────────
+  const match = calculateJobMatch(student.skills || [], job, student.resumeScore || 0);
+  const essential = job.essentialSkills || job.essential_skills || [];
+  const secondary = job.secondarySkills || job.secondary_skills || [];
+  const experienceYears = Number(student.experienceYears);
+  const hasExperienceEvidence = Number.isFinite(experienceYears) && student.experienceYears != null;
+  const experienceScore = hasExperienceEvidence
+    ? Math.min(100, Math.max(0, 100 - Math.max(0, 2 - experienceYears) * 15))
+    : 0;
+  const edu = student.education && typeof student.education === "object"
+    ? student.education
+    : {};
+  const educationScore = edu.degree || edu.gpa || edu.tier
+    ? Math.min(100, (edu.degree ? 30 : 0) + (edu.gpa ? 35 : 0) + (edu.tier ? 25 : 0))
+    : 0;
+  const projectsScore = Array.isArray(student.projects) && student.projects.length
+    ? Math.min(100, 60 + student.projects.length * 10)
+    : 0;
+  const resumeQuality = safeScore(student.resumeScore);
+  const overallScore = match.overallScore;
   let recommendation = "Hold";
   let recommendationColor = "#f87171";
-  if (overallScore >= 88) { recommendation = "FastTrack"; recommendationColor = "#34d399"; }
-  else if (overallScore >= 75) { recommendation = "Recommend"; recommendationColor = "#818cf8"; }
-  else if (overallScore >= 60) { recommendation = "Consider"; recommendationColor = "#fbbf24"; }
+  if (overallScore >= 85) { recommendation = "FastTrack"; recommendationColor = "#34d399"; }
+  else if (overallScore >= 70) { recommendation = "Recommend"; recommendationColor = "#818cf8"; }
+  else if (overallScore >= 55) { recommendation = "Consider"; recommendationColor = "#fbbf24"; }
 
-  // ── AI Narrative ──────────────────────────────────────────────────────────
-  let aiNarrative = "";
-  const topStrength = student.strengths?.[0] || `Strong ${essentialMatched[0] || "technical"} skills`;
-  const missedSkill = essentialMissing[0] || secondaryMissing[0] || null;
-
-  if (overallScore >= 88) {
-    aiNarrative = `${student.name} is a top-tier candidate for this role. ${topStrength}. Their ${edu.degree} from ${edu.university || student.university} (GPA: ${gpa}) combined with ${projects.length} relevant projects demonstrates strong real-world capability. ${essentialMatched.length === essential.length ? "All essential skills are covered." : `Core skills ${essentialMatched.join(", ")} match perfectly.`} Strongly recommended for FastTrack interview scheduling.`;
-  } else if (overallScore >= 75) {
-    aiNarrative = `${student.name} is a solid match for this position. With ${studentExp} year(s) of experience and a ${gpa} GPA from ${edu.university || student.university}, they bring strong foundational credentials. ${essentialMatched.length} of ${essential.length} essential skills matched. ${missedSkill ? `Acquiring ${missedSkill} experience would further strengthen this candidacy.` : "No critical skill gaps identified."} Recommended for standard interview pipeline.`;
-  } else if (overallScore >= 60) {
-    aiNarrative = `${student.name} shows moderate fit for this role. While their ${edu.degree} background and ${topStrength} are positive signals, there are ${essentialMissing.length} essential skill gap(s): ${essentialMissing.join(", ") || "none"}. ${projects.length > 0 ? `${projects.length} project(s) demonstrate initiative.` : "More project evidence would strengthen the candidacy."} Consider for a preliminary screening call.`;
-  } else {
-    aiNarrative = `${student.name}'s current profile shows limited alignment with the core requirements of this position. Key missing skills include: ${essentialMissing.slice(0, 3).join(", ")}. While their academic credentials from ${edu.university || student.university} are strong, the technical skill gap is significant. Consider for future roles or after upskilling.`;
-  }
+  const aiNarrative = match.summary;
 
   return {
     overallScore,
     dimensions: {
-      skillsMatch: skillsScore,
+      skillsMatch: match.score,
       experienceMatch: experienceScore,
       educationMatch: educationScore,
       projectsMatch: projectsScore,
       resumeQuality
     },
-    essentialMatched,
-    essentialMissing,
-    secondaryMatched,
-    secondaryMissing,
+    essentialMatched: match.essentialMatched,
+    essentialMissing: match.essentialMissing,
+    secondaryMatched: match.secondaryMatched,
+    secondaryMissing: match.secondaryMissing,
     strengths: student.strengths || [],
-    missingSkills: [...essentialMissing, ...secondaryMissing],
+    missingSkills: match.missingSkills,
     aiNarrative,
     recommendation,
     recommendationColor,
-    passedThreshold: overallScore >= (job.screeningThreshold || 70)
+    passedThreshold: match.passedThreshold
   };
 }
 
@@ -218,48 +204,8 @@ export function calculateDetailedFitScore(student = {}, job = {}) {
  * Parses raw resume text or files and extracts structured skills, experience, and score
  */
 export async function parseResumeWithAI(resumeText, apiKey = "") {
-  // If user provided a Gemini API Key, try live Gemini API
-  if (apiKey && apiKey.trim().length > 10) {
-    try {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey.trim()}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: `You are an expert ATS & AI Recruiter. Parse the following resume text and return a strict JSON object with these exact keys:
-              "extractedSkills": array of string skills,
-              "experienceYears": estimated integer years,
-              "education": string degree/university,
-              "headline": one line professional headline,
-              "resumeScore": integer from 60 to 98,
-              "strengths": array of 3 concise strings,
-              "suggestedImprovements": array of 2 concise actionable suggestions.
-
-              Resume text:
-              ${resumeText}`
-            }]
-          }]
-        })
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        const rawContent = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (rawContent) {
-          const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
-          if (jsonMatch) {
-            return JSON.parse(jsonMatch[0]);
-          }
-        }
-      }
-    } catch (e) {
-      console.warn("Live Gemini API call failed or timed out, falling back to built-in intelligent NLP parser:", e);
-    }
-  }
-
-  // Built-in Intelligent Heuristic NLP parser
-  await new Promise(resolve => setTimeout(resolve, 850)); // Simulating deep AI parsing latency
+  void apiKey;
+  await new Promise(resolve => setTimeout(resolve, 100));
 
   const foundSkills = [];
   KNOWN_SKILLS.forEach(skill => {
@@ -269,27 +215,30 @@ export async function parseResumeWithAI(resumeText, apiKey = "") {
     }
   });
 
-  // If no skills found, provide sensible detected defaults
-  const finalSkills = foundSkills.length > 0 ? foundSkills : ["React", "TypeScript", "Node.js", "Python", "Git", "PostgreSQL"];
-
-  // Calculate score based on breadth of skills and length
-  const scoreBase = Math.min(96, Math.max(72, 70 + (finalSkills.length * 2.5)));
+  const finalSkills = Array.from(new Set(foundSkills));
+  const experienceMatch = resumeText.match(
+    /(\d+)\s*\+?\s*(?:years?|yrs?)\s*(?:of\s*)?(?:work|professional)?\s*experience/i
+  );
+  const educationMatch = resumeText.match(
+    /(Bachelor(?:'s)?|Master(?:'s)?|B\.?Tech|M\.?Tech|MBA|Diploma|Ph\.?D)[^.\n]*/i
+  );
+  const quality = Math.min(100,
+    (resumeText.length >= 100 ? 15 : 0) +
+    (resumeText.length >= 300 ? 10 : 0) +
+    (finalSkills.length > 0 ? Math.min(20, finalSkills.length * 4) : 0) +
+    (educationMatch ? 10 : 0) +
+    (experienceMatch ? 10 : 0)
+  );
 
   return {
-    extractedSkills: Array.from(new Set(finalSkills)),
-    experienceYears: resumeText.toLowerCase().includes("senior") ? 4 : (resumeText.toLowerCase().includes("intern") ? 1 : 2),
-    education: resumeText.includes("Stanford") ? "Stanford University - B.S. Computer Science" : (resumeText.includes("MIT") ? "MIT - M.S. Data Science" : "Bachelor of Science in Computer Science"),
-    headline: `${finalSkills.slice(0, 3).join(" & ")} Developer | Software Engineer`,
-    resumeScore: Math.round(scoreBase),
-    strengths: [
-      `Strong proficiencies identified in ${finalSkills.slice(0, 3).join(", ")}`,
-      "Clean formatting with structured project highlights and measurable impact",
-      "Demonstrated alignment with modern cloud & fullstack development workflows"
-    ],
-    suggestedImprovements: [
-      "Include more quantified performance metrics (e.g., % latency reduction, user scale)",
-      "Add direct links to live demo deployments or verified code repositories"
-    ]
+    extractedSkills: finalSkills,
+    experienceYears: experienceMatch ? Number(experienceMatch[1]) : 0,
+    education: educationMatch ? educationMatch[0].trim() : "",
+    headline: finalSkills.length ? finalSkills.slice(0, 3).join(" | ") : "Professional Profile",
+    resumeScore: quality,
+    resumeQualityScore: quality,
+    strengths: finalSkills.length ? [`Identified skills: ${finalSkills.slice(0, 5).join(", ")}`] : [],
+    suggestedImprovements: finalSkills.length ? [] : ["Add your actual technical or professional skills."]
   };
 }
 

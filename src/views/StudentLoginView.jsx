@@ -54,7 +54,7 @@ function JobCard({ job, student, onApply, appliedJobIds }) {
     if (student) {
       setLoading(true);
       const timer = setTimeout(() => {
-        const result = calculateJobMatch(student.skills || [], job, 85);
+        const result = calculateJobMatch(student.skills || [], job, 0);
         setMatch(result);
         setLoading(false);
       }, 350);

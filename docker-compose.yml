@@ -33,10 +33,10 @@ services:
       - FLASK_DEBUG=0
       - MONGO_URI=mongodb://mongodb:27017/ai_recruitment
       - DATABASE_NAME=ai_recruitment
-      - SECRET_KEY=smarthire_jwt_secret_prod_deploy_2026
-      - JWT_SECRET_KEY=smarthire_jwt_secret_prod_deploy_2026
+      - SECRET_KEY=${SECRET_KEY:?Set SECRET_KEY in the deployment environment}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in the deployment environment}
       - JWT_EXPIRATION_HOURS=24
-      - N8N_WEBHOOK_SECRET=n8n_secret_token_smarthire_2026
+      - N8N_WEBHOOK_SECRET=${N8N_WEBHOOK_SECRET:?Set N8N_WEBHOOK_SECRET in the deployment environment}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
     volumes:
       - resumes_uploads:/app/backend/uploads/resumes

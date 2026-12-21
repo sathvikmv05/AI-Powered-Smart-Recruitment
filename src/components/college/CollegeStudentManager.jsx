@@ -186,7 +186,7 @@ export function CollegeStudentManager() {
                 {/* ATS Score */}
                 <td>
                   <span className="badge badge-indigo">
-                    <Sparkles size={10} /> {student.resumeScore || 94}% ATS
+                    <Sparkles size={10} /> {student.resumeScore ?? 0}% ATS
                   </span>
                 </td>
 

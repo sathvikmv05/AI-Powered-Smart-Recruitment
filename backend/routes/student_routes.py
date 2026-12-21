@@ -249,7 +249,7 @@ def get_recommendations():
         return jsonify({"error": "Not Found", "message": "Student profile not found."}), 404
 
     student_skills = student.get("skills", [])
-    resume_score = student.get("resumeScore", 70)
+    resume_score = student.get("resumeScore", 0)
 
     # Fetch active jobs
     jobs_cursor = db.jobs.find({"status": "active"}).limit(50)

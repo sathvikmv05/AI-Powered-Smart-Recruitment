@@ -115,9 +115,28 @@ def upload_resume():
             "filePath": str(save_path),
             "rawText": raw_text[:5000],
             "extractedSkills": extracted_skills,
+            "technicalSkills": analysis.get("technicalSkills", extracted_skills),
+            "softSkills": analysis.get("softSkills", []),
+            "fullName": analysis.get("fullName", ""),
+            "email": analysis.get("email", ""),
+            "phone": analysis.get("phone", ""),
             "resumeScore": resume_score,
+            "resumeQualityScore": analysis.get(
+                "resumeQualityScore", resume_score
+            ),
             "experienceYears": analysis.get("experienceYears", 0),
+            "experienceDuration": analysis.get("experienceDuration", ""),
+            "workExperience": analysis.get("workExperience", []),
             "education": analysis.get("education", ""),
+            "educationDetails": analysis.get("educationDetails", {}),
+            "degree": analysis.get("degree", ""),
+            "college": analysis.get("college", ""),
+            "graduationYear": analysis.get("graduationYear", ""),
+            "projects": analysis.get("projects", []),
+            "certifications": analysis.get("certifications", []),
+            "professionalSummary": analysis.get(
+                "professionalSummary", ""
+            ),
             "strengths": analysis.get("strengths", []),
             "suggestedImprovements": analysis.get(
                 "suggestedImprovements", []
@@ -136,6 +155,31 @@ def upload_resume():
                     "$set": {
                         "skills": extracted_skills,
                         "resumeScore": resume_score,
+                        "technicalSkills": analysis.get(
+                            "technicalSkills", extracted_skills
+                        ),
+                        "softSkills": analysis.get("softSkills", []),
+                        "experienceYears": analysis.get("experienceYears", 0),
+                        "experienceDuration": analysis.get(
+                            "experienceDuration", ""
+                        ),
+                        "workExperience": analysis.get("workExperience", []),
+                        "education": analysis.get("education", ""),
+                        "educationDetails": analysis.get(
+                            "educationDetails", {}
+                        ),
+                        "degree": analysis.get("degree", ""),
+                        "college": analysis.get("college", ""),
+                        "graduationYear": analysis.get(
+                            "graduationYear", ""
+                        ),
+                        "projects": analysis.get("projects", []),
+                        "certifications": analysis.get(
+                            "certifications", []
+                        ),
+                        "professionalSummary": analysis.get(
+                            "professionalSummary", ""
+                        ),
                         "headline": analysis.get(
                             "headline",
                             user.get("headline")
@@ -386,9 +430,30 @@ def get_latest_resume_analysis():
         "originalFilename": resume.get("originalFilename"),
         "analysis": {
             "extractedSkills": resume.get("extractedSkills", []),
+            "technicalSkills": resume.get(
+                "technicalSkills", resume.get("extractedSkills", [])
+            ),
+            "softSkills": resume.get("softSkills", []),
+            "fullName": resume.get("fullName", ""),
+            "email": resume.get("email", ""),
+            "phone": resume.get("phone", ""),
             "resumeScore": resume.get("resumeScore", 0),
+            "resumeQualityScore": resume.get(
+                "resumeQualityScore", resume.get("resumeScore", 0)
+            ),
             "experienceYears": resume.get("experienceYears", 0),
+            "experienceDuration": resume.get("experienceDuration", ""),
+            "workExperience": resume.get("workExperience", []),
             "education": resume.get("education", ""),
+            "educationDetails": resume.get("educationDetails", {}),
+            "degree": resume.get("degree", ""),
+            "college": resume.get("college", ""),
+            "graduationYear": resume.get("graduationYear", ""),
+            "projects": resume.get("projects", []),
+            "certifications": resume.get("certifications", []),
+            "professionalSummary": resume.get(
+                "professionalSummary", ""
+            ),
             "strengths": resume.get("strengths", []),
             "suggestedImprovements": resume.get(
                 "suggestedImprovements", []

@@ -250,37 +250,19 @@ def calculate_job_match(
     has_secondary = bool(secondary_norm)
     has_job_skills = has_essential or has_secondary
 
-    # Only configured skill categories receive skill weights.
-    active_weights = {}
-
-    if has_essential:
-        active_weights["essential"] = weights["essential"]
-
-    if has_secondary:
-        active_weights["secondary"] = weights["secondary"]
-
-    active_weights["baseline"] = weights["baseline"]
-
-    active_total = sum(active_weights.values())
-
-    normalized_weights = {
-        key: value / active_total
-        for key, value in active_weights.items()
-    }
-
+    # Keep the configured 60/25/15 architecture. Empty requirement
+    # categories receive zero points; they do not re-normalize other weights.
     essential_contrib = round(
-        essential_ratio * normalized_weights.get("essential", 0) * 100,
-        2
+        essential_ratio * weights["essential"] * 100,
+        2,
     )
-
     secondary_contrib = round(
-        secondary_ratio * normalized_weights.get("secondary", 0) * 100,
-        2
+        secondary_ratio * weights["secondary"] * 100,
+        2,
     )
-
     baseline_contrib = round(
-        baseline_ratio * normalized_weights["baseline"] * 100,
-        2
+        baseline_ratio * weights["baseline"] * 100,
+        2,
     )
 
     final_score = int(round(
@@ -381,7 +363,31 @@ def calculate_job_match(
             "Configure essential and secondary job skills before screening."
         )
 
+    matched_skills = list(dict.fromkeys(
+        essential_matched + secondary_matched
+    ))
+    missing_skills = list(dict.fromkeys(
+        essential_missing + secondary_missing
+    ))
+
+    match_breakdown = {
+        "essentialRatio": round(essential_ratio, 2),
+        "essentialContribution": essential_contrib,
+        "secondaryRatio": round(secondary_ratio, 2),
+        "secondaryContribution": secondary_contrib,
+        "baselineRatio": round(baseline_ratio, 2),
+        "baselineContribution": baseline_contrib,
+    }
+
     return {
+        "overallScore": final_score,
+        "essentialScore": essential_contrib,
+        "secondaryScore": secondary_contrib,
+        "resumeQualityScore": safe_quality,
+        "matchedSkills": matched_skills,
+        "missingSkills": missing_skills,
+        "matchBreakdown": match_breakdown,
+        "recommendations": suggestions,
         "score": final_score,
         "fitLevel": fit_level,
         "fitColor": fit_color,
@@ -390,18 +396,11 @@ def calculate_job_match(
         "passedThreshold": passed_threshold,
         "screeningThreshold": screening_threshold,
         "weightsApplied": {
-            "essentialWeight": f"{normalized_weights.get('essential', 0) * 100:g}%",
-            "secondaryWeight": f"{normalized_weights.get('secondary', 0) * 100:g}%",
-            "baselineWeight": f"{normalized_weights.get('baseline', 0) * 100:g}%"
+            "essentialWeight": f"{weights['essential'] * 100:g}%",
+            "secondaryWeight": f"{weights['secondary'] * 100:g}%",
+            "baselineWeight": f"{weights['baseline'] * 100:g}%"
         },
-        "breakdown": {
-            "essentialRatio": round(essential_ratio, 2),
-            "essentialContribution": essential_contrib,
-            "secondaryRatio": round(secondary_ratio, 2),
-            "secondaryContribution": secondary_contrib,
-            "baselineRatio": round(baseline_ratio, 2),
-            "baselineContribution": baseline_contrib
-        },
+        "breakdown": match_breakdown,
         "essentialMatched": essential_matched,
         "essentialMissing": essential_missing,
         "secondaryMatched": secondary_matched,
@@ -438,9 +437,16 @@ def calculate_detailed_fit_score(
     skills_score = match["score"]
 
     student_exp = _safe_years(student.get("experienceYears", 0))
+    has_experience_evidence = bool(
+        student.get("experienceDuration")
+        or student.get("workExperience")
+        or student.get("experienceYears") not in (None, "", 0)
+    )
     exp_level = str(job.get("experienceLevel") or "Entry (0-2 Yrs)")
 
-    if "0-2" in exp_level or "Entry" in exp_level:
+    if not has_experience_evidence:
+        exp_score = 0
+    elif "0-2" in exp_level or "Entry" in exp_level:
         exp_score = min(100, 85 + (student_exp * 5))
     elif "1-3" in exp_level:
         exp_score = min(100, 80 + (student_exp * 6)) if student_exp >= 1 else 0

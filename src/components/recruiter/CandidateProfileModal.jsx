@@ -205,26 +205,24 @@ export function CandidateProfileModal({
     name: application.studentName,
     email: application.studentEmail,
     skills: application.matchBreakdown ? [...(application.matchBreakdown.essentialMatched || []), ...(application.matchBreakdown.secondaryMatched || [])] : [],
-    experienceYears: 2,
-    resumeScore: application.matchScore || 85,
-    education: { degree: "B.S. Computer Science", university: application.collegeName || "University", gpa: "3.85", tier: "Tier-1" },
-    projects: [
-      { name: "Fullstack Cloud Platform", tech: ["React", "Node.js", "AWS", "Docker"], impact: "Scaled to 5k active users" }
-    ],
-    strengths: ["Strong full-stack architecture skills", "Top academic ranking", "Active open-source contributor"]
+    experienceYears: application.experienceYears,
+    resumeScore: application.resumeQualityScore ?? application.resumeScore ?? 0,
+    education: application.educationDetails || {},
+    projects: application.projects || [],
+    strengths: application.strengths || []
   };
 
   const targetJob = job || {
     title: application.jobTitle,
     company: application.company,
-    essentialSkills: ["React", "TypeScript", "Node.js", "Python"],
-    secondarySkills: ["Docker", "AWS", "GraphQL"],
-    experienceLevel: "Entry to Mid-Level (0-2 years)",
-    screeningThreshold: 75
+    essentialSkills: [],
+    secondarySkills: [],
+    experienceLevel: "",
+    screeningThreshold: 70
   };
 
   const fitAnalysis = calculateDetailedFitScore(candidateStudent, targetJob);
-  const score = fitAnalysis.overallScore || application.matchScore || 85;
+  const score = fitAnalysis.overallScore ?? application.matchScore ?? 0;
 
   const recColor = fitAnalysis.recommendationColor || "#34d399";
   const recBadge = fitAnalysis.recommendation || "Recommend";

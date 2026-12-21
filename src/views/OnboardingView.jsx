@@ -381,7 +381,7 @@ function StepResume({ data, onChange }) {
             <CheckCircle2 size={42} color="#10b981" />
             <div style={{ fontWeight: 800, color: "var(--text-primary)" }}>{data.filename}</div>
             <div style={{ fontSize: "0.85rem", color: "#10b981", fontWeight: 700 }}>
-              ATS Baseline Score: {uploadResult.analysis?.resumeScore || 85}%
+              ATS Baseline Score: {uploadResult.analysis?.resumeScore ?? 0}%
             </div>
             <button
               type="button"

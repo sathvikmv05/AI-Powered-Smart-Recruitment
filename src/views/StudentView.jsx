@@ -221,7 +221,7 @@ export function StudentView() {
     }
     return (jobs || []).map(j => ({
       ...j,
-      match: calculateJobMatch(currentUser?.skills || [], j, currentUser?.resumeScore || 94)
+      match: calculateJobMatch(currentUser?.skills || [], j, currentUser?.resumeScore || 0)
     })).sort((a, b) => ((b.match?.score ?? 0) - (a.match?.score ?? 0))).slice(0, 3);
   }, [isServerAuth, realRecommendations, jobs, currentUser]);
 
@@ -515,7 +515,7 @@ export function StudentView() {
                         </td>
                         <td>
                           <span style={{ fontWeight: 800, color: "var(--accent-primary)" }}>
-                            {app.matchScore || 95}%
+                            {app.matchScore ?? 0}%
                           </span>
                         </td>
                         <td style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
@@ -754,7 +754,7 @@ export function StudentView() {
                     ATS COMPATIBILITY SCORE
                   </div>
                   <div style={{ fontSize: "3.2rem", fontWeight: 900, color: "var(--accent-primary)", lineHeight: 1.1, margin: "0.25rem 0" }}>
-                    {currentUser?.resumeScore || 94}%
+                    {currentUser?.resumeScore ?? 0}%
                   </div>
                   <span className="badge badge-emerald">
                     Top 5% Stanford Candidate

@@ -125,7 +125,7 @@ export function CollegeStudentDetailModal({
             </div>
             <div className="card" style={{ padding: "1rem" }}>
               <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 700 }}>GENAI RESUME SCORE</div>
-              <div style={{ fontSize: "0.85rem", fontWeight: 800, color: "#16a34a", marginTop: "0.2rem" }}>{student.resumeScore || 94}% ATS Pass</div>
+              <div style={{ fontSize: "0.85rem", fontWeight: 800, color: "#16a34a", marginTop: "0.2rem" }}>{student.resumeScore ?? 0}% ATS Pass</div>
             </div>
             <div className="card" style={{ padding: "1rem" }}>
               <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: 700 }}>CAMPUS CLEARANCE</div>
