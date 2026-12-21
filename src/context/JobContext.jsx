@@ -18,26 +18,33 @@ export function JobProvider({ children }) {
   const [selectedSkillFilter, setSelectedSkillFilter] = useState("all");
   const [minMatchFilter, setMinMatchFilter] = useState(0);
 
-  // Sync with live Flask + MongoDB backend on mount
-  useEffect(() => {
-    async function syncWithBackend() {
-      try {
-        const [jobsRes, appsRes] = await Promise.all([
-          jobsAPI.getJobs(),
-          applicationsAPI.getApplications()
-        ]);
-        if (jobsRes.success && Array.isArray(jobsRes.jobs) && jobsRes.jobs.length > 0) {
-          setJobs(jobsRes.jobs);
-        }
-        if (appsRes.success && Array.isArray(appsRes.applications) && appsRes.applications.length > 0) {
-          setApplications(appsRes.applications);
-        }
-      } catch (e) {
-        console.warn("Backend sync fallback to demo datasets:", e);
-      }
+
+// Sync with live Flask + MongoDB backend
+const refreshBackendData = async () => {
+  try {
+    const [jobsRes, appsRes] = await Promise.all([
+      jobsAPI.getJobs(),
+      applicationsAPI.getApplications()
+    ]);
+
+    if (jobsRes.success && Array.isArray(jobsRes.jobs)) {
+      setJobs(jobsRes.jobs);
     }
-    syncWithBackend();
-  }, []);
+
+    if (appsRes.success && Array.isArray(appsRes.applications)) {
+      setApplications(appsRes.applications);
+    }
+
+    return true;
+  } catch (error) {
+    console.error("Backend refresh failed:", error);
+    return false;
+  }
+};
+
+useEffect(() => {
+  refreshBackendData();
+}, []);
 
   // Toggle bookmark / saved job
   const toggleSaveJob = (jobId) => {
@@ -311,6 +318,7 @@ export function JobProvider({ children }) {
         setJobs,
         applications,
         setApplications,
+        refreshBackendData,
         students,
         colleges,
         recruiters,

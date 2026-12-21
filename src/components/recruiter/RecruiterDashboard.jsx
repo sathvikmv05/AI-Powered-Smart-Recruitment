@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useJobs } from "../../context/JobContext";
 import { useToast } from "../../context/ToastContext";
-import { calculateJobMatch, calculateDetailedFitScore } from "../../services/aiEngine";
 import { recruitersAPI } from "../../services/api";
 import { JobCreatorModal } from "./JobCreatorModal";
 import { BulkScreeningModal } from "./BulkScreeningModal";
@@ -928,29 +927,34 @@ function AIRankingTab({
   const [computing, setComputing] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
 
-  const runRanking = () => {
-    setComputing(true);
-    setTimeout(() => {
-      setComputing(false);
-      showToast("AI Fit Scores re-computed with 5-dimension weights!", "success");
-    }, 700);
-  };
+const runRanking = async () => {
+  setComputing(true);
+
+  const refreshed = await refreshBackendData();
+
+  setComputing(false);
+
+  if (refreshed) {
+    showToast("Application scores refreshed from the backend.", "success");
+  } else {
+    showToast("Could not refresh application scores. Please try again.", "error");
+  }
+};
 
   // Compute detailed ranking scores for candidates applied to selectedJob
   const rankings = useMemo(() => {
     if (!selectedJob) return [];
     const jobApps = applications.filter(a => a.jobId === selectedJob.id);
 
-    const scored = jobApps.map(app => {
-      const student = (students || []).find(s => s.id === app.studentId);
-      const detailed = calculateDetailedFitScore(student || { name: app.studentName, skills: [] }, selectedJob);
-      return {
-        ...app,
-        student,
-        detailedFit: detailed,
-        computedScore: detailed.overallScore || app.matchScore || 85
-      };
-    });
+const scored = jobApps.map(app => {
+  const student = (students || []).find(s => s.id === app.studentId);
+
+  return {
+    ...app,
+    student,
+    computedScore: Number(app.matchScore ?? 0)
+  };
+});
 
     scored.sort((a, b) => b.computedScore - a.computedScore);
     return scored.filter(s => s.computedScore >= minScoreFilter);
@@ -1001,10 +1005,10 @@ function AIRankingTab({
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
               <h3 style={{ fontSize: "1.3rem", fontWeight: 800, margin: 0, color: "var(--text-primary)" }}>AI Candidate Ranking Engine</h3>
-              <span className="badge badge-neutral" style={{ fontSize: "0.72rem" }}><Sparkles size={11} /> 5-Dimension Radar</span>
+              <span className="badge badge-neutral" style={{ fontSize: "0.72rem" }}><Sparkles size={11} />60/25/15 ATS </span>
             </div>
             <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)", marginTop: "0.25rem" }}>
-              Multi-dimensional explainable AI matching evaluates Skills (35%), Experience (20%), Education (20%), Projects (15%), and Resume Quality (10%).
+              Backend ATS matching evaluates Essential Skills (60%), Secondary Skills (25%), and Resume Quality (15%).
             </p>
           </div>
 
@@ -1045,19 +1049,17 @@ function AIRankingTab({
         </div>
       </div>
 
-      {/* 5-Dimension Weight Methodology Grid */}
+      {/* Official Backend ATS Weight Methodology */}
       <div className="panel" style={{ padding: "1.25rem 1.5rem" }}>
         <div style={{ fontWeight: 800, fontSize: "0.85rem", marginBottom: "0.85rem", display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--text-primary)" }}>
-          <Target size={16} color="var(--accent-primary)" /> Explainable 5-Factor Scoring Weights
+          <Target size={16} color="var(--accent-primary)" /> Official Backend ATS Scoring Weights
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "0.75rem" }}>
           {[
-            { label: "Skills Match",      weight: "35%", color: "#134e44", sub: "Essential & secondary" },
-            { label: "Experience Level", weight: "20%", color: "#0f766e", sub: "Years & relevance" },
-            { label: "Education & Tier", weight: "20%", color: "#16a34a", sub: "Degree, GPA & Tier" },
-            { label: "Projects & Impact", weight: "15%", color: "#d97706", sub: "Tech stack & scale" },
-            { label: "Resume Quality",   weight: "10%", color: "#4b5854", sub: "Clarity & achievements" },
-          ].map(m => (
+  { label: "Essential Skills", weight: "60%", color: "#134e44", sub: "Required job skills" },
+  { label: "Secondary Skills", weight: "25%", color: "#0f766e", sub: "Additional relevant skills" },
+  { label: "Resume Quality", weight: "15%", color: "#16a34a", sub: "Resume quality score" },
+].map(m => (
             <div key={m.label} className="card" style={{ padding: "0.85rem" }}>
               <div style={{ fontSize: "1.35rem", fontWeight: 900, color: m.color }}>{m.weight}</div>
               <div style={{ fontSize: "0.8rem", fontWeight: 700, marginTop: "0.2rem", color: "var(--text-primary)" }}>{m.label}</div>
@@ -1071,9 +1073,9 @@ function AIRankingTab({
       {computing ? (
         <div style={{ textAlign: "center", padding: "4rem", color: "var(--text-muted)" }}>
           <Loader2 size={45} style={{ animation: "spin 1s linear infinite", marginBottom: "1rem", color: "var(--accent-primary)" }} />
-          <div style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--text-primary)" }}>AI Scoring & Radar Engine Processing…</div>
+          <div style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--text-primary)" }}>Refreshing ATS Rankings…</div>
           <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginTop: "0.4rem" }}>
-            Synthesizing 5-dimension vector embeddings across candidate profiles and job requirements.
+            Loading saved backend ATS scores for candidate applications.
           </p>
         </div>
       ) : rankings.length === 0 ? (
@@ -1138,8 +1140,8 @@ function AIRankingTab({
           </div>
 
           {rankings.map((app, idx) => {
-            const fit = app.detailedFit;
-            const dims = fit.dimensions || {};
+            const fit = app.matchBreakdown || {};
+            const weights = fit.weightsApplied || {};
             const isTop = idx === 0;
 
             return (
@@ -1197,7 +1199,7 @@ function AIRankingTab({
                             border: "1px solid rgba(22, 163, 74, 0.25)"
                           }}
                         >
-                          {fit.recommendation}
+                          {app.matchScore != null ? "ATS Scored" : "Not Scored"}
                         </span>
                       </div>
                       <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "0.2rem" }}>
@@ -1211,26 +1213,28 @@ function AIRankingTab({
                   </div>
                 </div>
 
-                {/* 5-Dimension Score Progress Bars */}
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "0.75rem", marginTop: "1.25rem" }}>
-                  {[
-                    { label: "Skills (35%)",     val: dims.skillsMatch || 80,     col: "#134e44" },
-                    { label: "Experience (20%)", val: dims.experienceMatch || 85, col: "#0f766e" },
-                    { label: "Education (20%)",  val: dims.educationMatch || 90,  col: "#16a34a" },
-                    { label: "Projects (15%)",   val: dims.projectsMatch || 82,   col: "#d97706" },
-                    { label: "Resume (10%)",     val: dims.resumeQuality || 88,   col: "#4b5854" },
-                  ].map(bar => (
-                    <div key={bar.label}>
-                      <div className="flex-between" style={{ fontSize: "0.72rem", marginBottom: "0.3rem" }}>
-                        <span style={{ color: "var(--text-muted)" }}>{bar.label}</span>
-                        <span style={{ fontWeight: 800, color: bar.col }}>{bar.val}%</span>
-                      </div>
-                      <div style={{ height: "5px", background: "var(--bg-secondary)", borderRadius: "999px" }}>
-                        <div style={{ height: "100%", width: `${bar.val}%`, background: bar.col, borderRadius: "999px", transition: "width 0.8s ease" }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                {/* Official Backend ATS Weights */}
+<div style={{
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
+  gap: "0.75rem",
+  marginTop: "1.25rem"
+}}>
+  {[
+    { label: "Essential Skills", weight: weights.essentialWeight || "60%", col: "#134e44" },
+    { label: "Secondary Skills", weight: weights.secondaryWeight || "25%", col: "#0f766e" },
+    { label: "Resume Quality", weight: weights.baselineWeight || "15%", col: "#16a34a" }
+  ].map(item => (
+    <div key={item.label}>
+      <div className="flex-between" style={{ fontSize: "0.72rem", marginBottom: "0.3rem" }}>
+        <span style={{ color: "var(--text-muted)" }}>{item.label}</span>
+        <span style={{ fontWeight: 800, color: item.col }}>{item.weight}</span>
+      </div>
+    </div>
+  ))}
+</div>
+
+
 
                 {/* Skills Match pills */}
                 <div style={{ marginTop: "1rem", display: "flex", flexWrap: "wrap", gap: "0.35rem" }}>
@@ -1688,7 +1692,14 @@ function SettingsTab({ currentUser }) {
 // ── MAIN RECRUITER DASHBOARD WRAPPER ───────────────────────────────────────────
 export function RecruiterDashboard() {
   const { currentUser } = useAuth();
-  const { jobs, applications, students, deleteJob, updateApplicationStatus } = useJobs();
+  const {
+  jobs,
+  applications,
+  students,
+  deleteJob,
+  updateApplicationStatus,
+  refreshBackendData
+} = useJobs();
   const { showToast } = useToast();
 
   const [activeNav, setActiveNav] = useState("dashboard");
@@ -1776,7 +1787,7 @@ export function RecruiterDashboard() {
   // Local notifications state with unread tracking
   const [notifications, setNotifications] = useState([
     { id: "n_1", icon: Users,    color: "#818cf8", title: "New application received", subtitle: "Alex Rivera applied to AI Fullstack Engineer", time: "10 min ago", read: false },
-    { id: "n_2", icon: Brain,    color: "#22d3ee", title: "AI candidate rankings ready", subtitle: "18 candidates scored with 5-dimension radar for Stripe role", time: "1h ago", read: false },
+    { id: "n_2", icon: Brain,    color: "#22d3ee", title: "AI candidate rankings ready", subtitle: "Candidate rankings based on Essential Skills (60%), Secondary Skills (25%), and Resume Quality (15%).", time: "1h ago", read: false },
     { id: "n_3", icon: Calendar, color: "#fbbf24", title: "Upcoming interview session", subtitle: "Alex Rivera — Technical Round 1 on Sep 10 at 11:00 AM", time: "2h ago", read: false },
     { id: "n_4", icon: Award,    color: "#a78bfa", title: "Offer letter accepted", subtitle: "Elena Rostova accepted offer for Cloud Data Platform Engineer", time: "1d ago", read: true },
     { id: "n_5", icon: Zap,      color: "#34d399", title: "n8n automated email dispatch", subtitle: "3 candidate prep kits successfully delivered via automated webhook", time: "1d ago", read: true },

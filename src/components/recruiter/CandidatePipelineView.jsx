@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { useJobs } from "../../context/JobContext";
 import { useAutomation } from "../../context/AutomationContext";
+import { applicationsAPI } from "../../services/api";
 import { Modal } from "../common/Modal";
 import { EmailComposerModal } from "./EmailComposerModal";
 import { 
@@ -14,6 +15,9 @@ export function CandidatePipelineView({ activeJob, onBack }) {
   const { triggerWorkflow } = useAutomation();
 
   const [selectedApp, setSelectedApp] = useState(null);
+  const [fitScorecard, setFitScorecard] = useState(null);
+  const [scoreLoading, setScoreLoading] = useState(false);
+  const [scoreError, setScoreError] = useState("");
   const [viewMode, setViewMode] = useState("kanban"); // "kanban" | "table"
   const [filterQuery, setFilterQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState(new Set());
@@ -38,7 +42,33 @@ export function CandidatePipelineView({ activeJob, onBack }) {
       a.studentEmail?.toLowerCase().includes(q)
     );
   });
+const handleViewScorecard = async (app) => {
+  setSelectedApp(app);
+  setFitScorecard(null);
+  setScoreError("");
+  setScoreLoading(true);
 
+  try {
+    const applicationId = app.id || app._id;
+
+    if (!applicationId) {
+      throw new Error("Application ID is missing.");
+    }
+
+    const response = await applicationsAPI.getFitScore(applicationId);
+
+    if (!response?.success || !response?.scorecard) {
+      throw new Error(response?.message || "Unable to retrieve ATS score.");
+    }
+
+    setFitScorecard(response.scorecard);
+  } catch (error) {
+    console.error("ATS score fetch failed:", error);
+    setScoreError(error.message || "Failed to load ATS score.");
+  } finally {
+    setScoreLoading(false);
+  }
+};
   const handleStageChange = async (appId, newStage) => {
     const app = applications.find(a => a.id === appId);
     updateApplicationStatus(appId, newStage);
@@ -281,7 +311,7 @@ export function CandidatePipelineView({ activeJob, onBack }) {
                             : (app.matchScore >= 70 ? "3px solid var(--accent-primary)" : "3px solid #d97706"),
                           boxShadow: "var(--shadow-subtle)"
                         }}
-                        onClick={() => setSelectedApp(app)}
+                        onClick={() => handleViewScorecard(app)}
                       >
                         <div className="flex-between" style={{ marginBottom: "0.45rem" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -462,7 +492,7 @@ export function CandidatePipelineView({ activeJob, onBack }) {
                       </select>
                     </td>
                     <td style={{ textAlign: "right" }}>
-                      <button className="btn btn-secondary btn-sm" onClick={() => setSelectedApp(app)}>
+                      <button className="btn btn-secondary btn-sm" onClick={() => handleViewScorecard(app)}>
                         <Eye size={13} /> View Scorecard
                       </button>
                     </td>
@@ -483,6 +513,17 @@ export function CandidatePipelineView({ activeJob, onBack }) {
           maxWidth="760px"
         >
           <div style={{ display: "flex", flexDirection: "column", gap: "1.35rem" }}>
+            {scoreLoading && (
+            <p style={{ color: "var(--text-secondary)" }}>
+             Loading ATS score from backend...
+              </p>
+                )}
+
+             {scoreError && (
+               <p style={{ color: "#dc2626" }}>
+              Unable to load ATS score: {scoreError}
+              </p>
+             )}
             
             {/* Header profile summary */}
             <div className="flex-between" style={{ 
@@ -506,11 +547,22 @@ export function CandidatePipelineView({ activeJob, onBack }) {
               </div>
 
               <div style={{ textAlign: "right" }}>
-                <div style={{ fontSize: "1.75rem", fontWeight: 900, color: selectedApp.matchScore >= 85 ? "#16a34a" : "var(--accent-primary)" }}>
-                  {selectedApp.matchScore}%
+                <div style={{
+                    fontSize: "1.75rem",
+                    fontWeight: 900,
+                    color: (fitScorecard?.overallScore ?? 0) >= 85
+                       ? "#16a34a"
+                      : "var(--accent-primary)"
+                      }}>
+                    {scoreLoading
+                        ? "..."
+                       : fitScorecard?.overallScore != null
+                     ? `${fitScorecard.overallScore}%`
+                         : "N/A"}
                 </div>
-                <span className="badge badge-emerald">
-                  <Sparkles size={11} /> 5-Pillar Verified Match
+
+                <span className="badge badge-neutral">
+                <Sparkles size={11} /> ATS Match Score (60/25/15)
                 </span>
               </div>
             </div>
@@ -572,7 +624,7 @@ export function CandidatePipelineView({ activeJob, onBack }) {
                 <Sparkles size={15} /> GenAI Candidate Fit Evaluation:
               </div>
               <p style={{ fontSize: "0.85rem", color: "var(--text-primary)", lineHeight: 1.6, margin: 0 }}>
-                {selectedApp.aiSummary || "Candidate demonstrates strong alignment with core role specifications, supported by AST-verified repository contributions and verified technical qualifications."}
+                {selectedApp.aiSummary || "No AI evaluation summary is available for this application."}
               </p>
             </div>
 
