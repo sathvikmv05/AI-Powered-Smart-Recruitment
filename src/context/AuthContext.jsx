@@ -26,7 +26,6 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [authMode, setAuthMode] = useState("server"); // "server" | "demo_persona"
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
-  const [apiKey, setApiKey] = useState(() => safeGetItem("smarthire_gemini_api_key", ""));
   const [theme, setTheme] = useState(() => safeGetItem("smarthire_theme", "light"));
   const [notifications, setNotifications] = useState([
     { id: "notif_1", title: "AI Match Alert", message: "New job 'AI Fullstack Engineer' at Stripe has a 95% match with your skills!", timestamp: "10 mins ago", read: false },
@@ -65,12 +64,6 @@ export function AuthProvider({ children }) {
     }
     restoreSession();
   }, []);
-
-  // Save API key
-  const updateApiKey = (key) => {
-    setApiKey(key);
-    safeSetItem("smarthire_gemini_api_key", key);
-  };
 
   const toggleTheme = () => {
     setTheme(prev => prev === "dark" ? "light" : "dark");
@@ -238,8 +231,6 @@ export function AuthProvider({ children }) {
         toggleMFA,
         theme,
         toggleTheme,
-        apiKey,
-        updateApiKey,
         notifications,
         markNotificationsRead,
         addNotification

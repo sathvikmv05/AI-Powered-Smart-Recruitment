@@ -6,7 +6,7 @@ import { generateJobDescriptionWithAI } from "../../services/aiEngine";
 import { Sparkles, Plus, X, Building2, MapPin, DollarSign, CheckCircle } from "lucide-react";
 
 export function JobCreatorModal({ isOpen, onClose }) {
-  const { currentUser, apiKey } = useAuth();
+  const { currentUser } = useAuth();
   const { createJob } = useJobs();
 
   const [aiPrompt, setAiPrompt] = useState("");
@@ -28,7 +28,7 @@ export function JobCreatorModal({ isOpen, onClose }) {
     if (!aiPrompt.trim()) return;
     setIsGenerating(true);
     try {
-      const generated = await generateJobDescriptionWithAI(aiPrompt, title, apiKey);
+      const generated = await generateJobDescriptionWithAI(aiPrompt, title);
       if (generated) {
         if (generated.title) setTitle(generated.title);
         if (generated.description) setDescription(generated.description);

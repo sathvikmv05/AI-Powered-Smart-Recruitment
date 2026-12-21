@@ -7,7 +7,7 @@ import { parseResumeWithAI } from "../../services/aiEngine";
 import { Sparkles, FileText, CheckCircle, UploadCloud, AlertCircle, ArrowRight, Upload } from "lucide-react";
 
 export function ResumeParserModal({ isOpen, onClose }) {
-  const { currentUser, setCurrentUser, authMode, apiKey } = useAuth();
+  const { currentUser, setCurrentUser, authMode } = useAuth();
   const { updateStudentProfile } = useJobs();
 
   const [inputMode, setInputMode] = useState("file"); // "file" | "text"
@@ -65,7 +65,7 @@ export function ResumeParserModal({ isOpen, onClose }) {
       throw new Error("Backend parser returned no analysis.");
     } catch (err) {
       try {
-        const result = await parseResumeWithAI(resumeText.trim(), apiKey);
+        const result = await parseResumeWithAI(resumeText.trim());
         setParsedResult(result);
       } catch (fallbackError) {
         setUploadError("Failed to parse resume text. Please verify formatting.");

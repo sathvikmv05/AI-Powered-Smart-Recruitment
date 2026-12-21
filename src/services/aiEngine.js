@@ -203,8 +203,7 @@ export function calculateDetailedFitScore(student = {}, job = {}) {
 /**
  * Parses raw resume text or files and extracts structured skills, experience, and score
  */
-export async function parseResumeWithAI(resumeText, apiKey = "") {
-  void apiKey;
+export async function parseResumeWithAI(resumeText) {
   await new Promise(resolve => setTimeout(resolve, 100));
 
   const foundSkills = [];
@@ -245,7 +244,7 @@ export async function parseResumeWithAI(resumeText, apiKey = "") {
 /**
  * Generates structured Job Posting using GenAI prompt
  */
-export async function generateJobDescriptionWithAI(prompt, roleTitle = "", apiKey = "") {
+export async function generateJobDescriptionWithAI(prompt, roleTitle = "") {
   await new Promise(resolve => setTimeout(resolve, 900));
 
   const role = roleTitle || "Fullstack Software Engineer";

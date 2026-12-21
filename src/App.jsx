@@ -6,7 +6,6 @@ import { ToastProvider } from "./context/ToastContext";
 import { Navbar } from "./components/common/Navbar";
 import { RoleSwitcherBar } from "./components/common/RoleSwitcherBar";
 
-import { ApiKeyModal } from "./components/common/ApiKeyModal";
 import { UAGAuthModal } from "./components/uag/UAGAuthModal";
 import { DemoGuideModal } from "./components/common/DemoGuideModal";
 import { LandingView } from "./views/LandingView";
@@ -20,7 +19,6 @@ import { AdminView } from "./views/AdminView";
 
 function MainContent() {
   const { currentRole, currentUser, authMode } = useAuth();
-  const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
   const [isUAGModalOpen, setIsUAGModalOpen] = useState(false);
   const [isDemoGuideOpen, setIsDemoGuideOpen] = useState(false);
   // Internal nav state for pages that sit "between" landing and a role dashboard
@@ -43,7 +41,6 @@ function MainContent() {
 
       {/* Main Navbar */}
       <Navbar
-        onOpenApiKeyModal={() => setIsApiKeyModalOpen(true)}
         onOpenUAGModal={() => setInnerPage("portals")}
         onOpenPortals={() => setInnerPage("portals")}
         onOpenDemoGuide={() => setIsDemoGuideOpen(true)}
@@ -177,10 +174,6 @@ function MainContent() {
       </footer>
 
       {/* Modals */}
-      <ApiKeyModal
-        isOpen={isApiKeyModalOpen}
-        onClose={() => setIsApiKeyModalOpen(false)}
-      />
       <UAGAuthModal
         isOpen={isUAGModalOpen}
         onClose={() => setIsUAGModalOpen(false)}

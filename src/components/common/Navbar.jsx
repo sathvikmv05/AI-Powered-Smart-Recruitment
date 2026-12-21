@@ -4,13 +4,13 @@ import { notificationsAPI } from "../../services/api";
 import { NotificationBell } from "./NotificationBell";
 import { NotificationDropdown } from "./NotificationDropdown";
 import { 
-  Sun, Moon, Key, Bell, Shield, 
+  Sun, Moon, Bell, Shield,
   GraduationCap, Briefcase, Building2, UserCheck, 
   ChevronDown, Check, LogOut, BookOpen, Menu, X,
   ArrowRight, Layers, Sparkles
 } from "lucide-react";
 
-export function Navbar({ onOpenApiKeyModal, onOpenUAGModal, onOpenDemoGuide, onOpenPortals }) {
+export function Navbar({ onOpenUAGModal, onOpenDemoGuide, onOpenPortals }) {
   const { 
     currentRole, currentUser, switchPersona, 
     theme, toggleTheme, notifications, markNotificationsRead, logout, toggleMFA, authMode 
@@ -209,17 +209,6 @@ export function Navbar({ onOpenApiKeyModal, onOpenUAGModal, onOpenDemoGuide, onO
             >
               <BookOpen size={13} color="var(--accent-primary)" />
               <span className="hide-on-mobile" style={{ fontSize: "0.78rem" }}>Demo Guide</span>
-            </button>
-
-            {/* AI Config */}
-            <button 
-              className="btn btn-secondary btn-sm"
-              onClick={onOpenApiKeyModal}
-              title="Gemini AI Configuration & Key Status"
-              style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}
-            >
-              <Key size={13} color="var(--accent-primary)" />
-              <span className="hide-on-mobile" style={{ fontSize: "0.78rem" }}>AI Setup</span>
             </button>
 
             {/* Theme Toggle */}
