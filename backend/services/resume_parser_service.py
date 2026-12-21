@@ -51,106 +51,148 @@ def extract_text_from_file(file_path: Path) -> str:
 
 def parse_resume_content(raw_text: str) -> dict:
     """
-    Parses resume text using deterministic local NLP heuristics.
-    Extracts skills, experience, education, headline, and baseline ATS quality score.
+    Extracts only information supported by the supplied resume text.
+    Does not invent skills, experience, education, or qualifications.
     """
-    if not raw_text or len(raw_text.strip()) < 20:
+    text = (raw_text or "").strip()
+    lower_text = text.lower()
+
+    if len(text) < 20:
         return {
-            "extractedSkills": ["React", "JavaScript", "Python", "Git"],
-            "experienceYears": 1,
-            "education": "University Degree Candidate",
-            "headline": "Software Engineer & Developer",
-            "resumeScore": 70,
-            "strengths": ["Basic technical coursework identified"],
-            "suggestedImprovements": ["Upload a resume with complete project details and technical proficiencies"],
-            "missingInfoImpact": "Limited text detected; score defaulted to baseline with unverified skills."
+            "extractedSkills": [],
+            "experienceYears": 0,
+            "education": "",
+            "headline": "Insufficient resume information",
+            "resumeScore": 0,
+            "strengths": [],
+            "suggestedImprovements": [
+                "Upload a readable resume containing your actual qualifications, skills, and experience."
+            ],
+            "missingInfoImpact": "Insufficient text was available to evaluate this resume."
         }
-        
-    lower_text = raw_text.lower()
-    
-    # 1. Skill Extraction
+
+    # 1. Extract only skills explicitly present in the resume.
     extracted_skills = []
     seen = set()
-    
-    # Check all known canonical skills and synonyms
+
     for raw_syn, canonical in SKILL_SYNONYMS.items():
-        pattern = r'\b' + re.escape(raw_syn) + r'\b'
+        pattern = r"\b" + re.escape(raw_syn.lower()) + r"\b"
         if re.search(pattern, lower_text):
             if canonical not in seen:
                 seen.add(canonical)
                 extracted_skills.append(canonical)
-                
+
     for skill in ALL_KNOWN_SKILLS:
-        pattern = r'\b' + re.escape(skill.lower()) + r'\b'
+        pattern = r"\b" + re.escape(skill.lower()) + r"\b"
         if re.search(pattern, lower_text):
             if skill not in seen:
                 seen.add(skill)
                 extracted_skills.append(skill)
-                
-    if not extracted_skills:
-        extracted_skills = ["React", "TypeScript", "Python", "Node.js", "Git"]
-        
-    # 2. Experience Estimation
-    exp_years = 1
-    if re.search(r'\b(senior|lead|principal|staff)\b', lower_text):
-        exp_years = 4
-    elif re.search(r'\b(intern|internship|junior|entry|student)\b', lower_text):
-        exp_years = 2
-    else:
-        years_matches = re.findall(r'(\d+)\+?\s*(?:years?|yrs?)\s*(?:of\s*)?experience', lower_text)
-        if years_matches:
-            try:
-                exp_years = min(10, int(years_matches[0]))
-            except ValueError:
-                exp_years = 2
-                
-    # 3. Education Extraction
-    education = "B.S. in Computer Science"
-    if "stanford" in lower_text:
-        education = "Stanford University - B.S. Computer Science"
-    elif "mit" in lower_text or "massachusetts institute" in lower_text:
-        education = "MIT - M.S. Data Science & Engineering"
-    elif "master" in lower_text or "m.s" in lower_text:
-        education = "Master of Science in Computer Science"
-    elif "bachelor" in lower_text or "b.s" in lower_text or "b.tech" in lower_text:
-        education = "Bachelor of Science in Computer Science / Engineering"
-        
-    # 4. Baseline ATS Quality Evaluation (15% baseline factor)
-    # Checks structure, actionable bullet points, skill density, formatting
-    quality_score = 70
-    if len(extracted_skills) >= 8:
-        quality_score += 10
-    elif len(extracted_skills) >= 4:
-        quality_score += 5
-        
-    if re.search(r'\b(projects?|portfolio|github)\b', lower_text):
-        quality_score += 6
-    if re.search(r'\b(experience|internship|employment)\b', lower_text):
-        quality_score += 5
-    if re.search(r'\b(education|university|college|gpa)\b', lower_text):
-        quality_score += 5
-    if re.search(r'\b(reduced|improved|increased|accelerated|architected|deployed)\b', lower_text):
-        quality_score += 4
-        
-    quality_score = min(98, max(65, quality_score))
-    
-    # 5. Strengths & Actionable Improvements
-    strengths = [
-        f"Verified core proficiency in {', '.join(extracted_skills[:3])}",
-        f"Clean resume layout with identifiable {education.split('-')[0].strip()} credentials",
-        "Clear alignment with modern cloud and fullstack software development stacks"
+
+    # 2. Extract experience only when explicitly stated.
+    exp_years = 0
+
+    experience_patterns = [
+        r"(\d+)\+?\s*(?:years?|yrs?)\s*(?:of\s*)?experience",
+        r"(?:worked|working|employed)\s+(?:for\s+)?(\d+)\+?\s*(?:years?|yrs?)",
+        r"(\d+)\+?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:work|professional)\s+experience",
+        r"\bfor\s+(\d+)\+?\s*(?:years?|yrs?)\b"
     ]
-    
+
+    for pattern in experience_patterns:
+        years_match = re.search(pattern, lower_text)
+        if years_match:
+            exp_years = min(40, max(0, int(years_match.group(1))))
+            break
+    # 3. Extract education only when identifiable.
+    education = ""
+
+    education_patterns = [
+        r"\b(ph\.?d\.?|doctorate)\b",
+        r"\b(master'?s|m\.?tech|m\.?s\.?|mba)\b",
+        r"\b(bachelor'?s|b\.?tech|b\.?e\.?|b\.?s\.?|bca|bsc)\b",
+        r"\b(diploma|associate degree)\b"
+    ]
+
+    for pattern in education_patterns:
+        match = re.search(pattern, lower_text)
+        if match:
+            education = match.group(0)
+            break
+
+    # 4. Conservative resume quality evaluation.
+    # This measures available resume evidence, not job compatibility.
+    quality_score = 0
+
+    if len(text) >= 100:
+        quality_score += 20
+    if len(text) >= 300:
+        quality_score += 10
+    if extracted_skills:
+        quality_score += min(25, len(extracted_skills) * 5)
+    if re.search(r"\b(projects?|portfolio|github)\b", lower_text):
+        quality_score += 10
+    if re.search(r"\b(experience|internship|employment)\b", lower_text):
+        quality_score += 10
+    if education:
+        quality_score += 10
+    if re.search(
+        r"\b(reduced|improved|increased|accelerated|deployed|achieved)\b",
+        lower_text
+    ):
+        quality_score += 15
+
+    quality_score = min(100, quality_score)
+
+    # 5. Evidence-based strengths and improvements.
+    strengths = []
+
+    if extracted_skills:
+        strengths.append(
+            f"Identified skills: {', '.join(extracted_skills[:5])}"
+        )
+
+    if exp_years > 0:
+        strengths.append(
+            f"Explicitly stated experience: {exp_years} years"
+        )
+
+    if education:
+        strengths.append(
+            f"Education qualification identified: {education}"
+        )
+
     suggested_improvements = []
-    if quality_score < 88:
-        suggested_improvements.append("Include quantified impact metrics (e.g. % performance improvement, request throughput)")
-    if "docker" not in [s.lower() for s in extracted_skills] and "kubernetes" not in [s.lower() for s in extracted_skills]:
-        suggested_improvements.append("Highlight containerization or CI/CD deployment tools (Docker/Kubernetes)")
-    if not suggested_improvements:
-        suggested_improvements = ["Link directly to live deployed demonstration apps or verified GitHub repositories"]
-        
-    headline = f"{' & '.join(extracted_skills[:3])} Developer | Software Engineer"
-    
+
+    if not extracted_skills:
+        suggested_improvements.append(
+            "Add your actual technical or professional skills, if applicable."
+        )
+
+    if not education:
+        suggested_improvements.append(
+            "Include your education details if relevant."
+        )
+
+    if not re.search(r"\b(projects?|portfolio)\b", lower_text):
+        suggested_improvements.append(
+            "Include relevant projects or portfolio work, if available."
+        )
+
+    if not re.search(
+        r"\b(reduced|improved|increased|accelerated|deployed|achieved)\b",
+        lower_text
+    ):
+        suggested_improvements.append(
+            "Add measurable outcomes to describe your achievements."
+        )
+
+    headline = (
+        " | ".join(extracted_skills[:3])
+        if extracted_skills
+        else "Professional Profile"
+    )
+
     return {
         "extractedSkills": extracted_skills,
         "experienceYears": exp_years,
@@ -159,5 +201,9 @@ def parse_resume_content(raw_text: str) -> dict:
         "resumeScore": quality_score,
         "strengths": strengths,
         "suggestedImprovements": suggested_improvements,
-        "missingInfoImpact": "Calculations based strictly on verified terms. Any omitted technical project details or unlisted frameworks default to unverified status."
+        "missingInfoImpact": (
+            "Only explicitly identifiable skills and qualifications were extracted. "
+            "Missing information was not assumed."
+        )
     }
+

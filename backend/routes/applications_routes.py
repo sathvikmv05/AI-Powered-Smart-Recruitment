@@ -23,6 +23,19 @@ def serialize_doc(doc: dict) -> dict:
         del clean["_id"]
     return clean
 
+def safe_resume_score(value):
+    """Safely convert resume score into a number between 0 and 100."""
+    try:
+        score = float(value or 0)
+
+        if not score == score:  # Reject NaN
+            return 0
+
+        return max(0, min(100, int(score)))
+
+    except (TypeError, ValueError, OverflowError):
+        return 0
+    
 @applications_bp.route("", methods=["GET"])
 @require_auth()
 def get_applications():
@@ -158,7 +171,7 @@ def apply_for_job():
         
     # AI Compatibility Engine calculation
     student_skills = user.get("skills", [])
-    resume_score = int(user.get("resumeScore", 85))
+    resume_score = safe_resume_score(user.get("resumeScore", 0))
     match_result = calculate_job_match(student_skills, job, resume_score)
     
     now_time = datetime.utcnow().strftime("%Y-%m-%d %I:%M %p")
